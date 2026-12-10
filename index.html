@@ -406,6 +406,7 @@ async function submitLetter(){
 
 
   if(!text){
+    warning.textContent = "An empty letter cannot be released.";
     warning.style.display = "block";
     return false;
   }
@@ -421,6 +422,14 @@ async function submitLetter(){
 
   if(error){
     console.error("supabaseClient insert failed:", error.message);
+    const m = String(error.message || "");
+    warning.textContent =
+      m.includes("duplicate_letter") ? "This letter has already been sealed." :
+      m.includes("too_many_letters") ? "You have sealed many letters tonight. Rest a while, then come back." :
+      m.includes("letter_too_long") ? "This letter is too long to seal. Try to say it in fewer words." :
+      m.includes("empty_letter") ? "An empty letter cannot be released." :
+      "The letter could not be sealed just now. Please try again.";
+    warning.style.display = "block";
     return false;
   }
 
