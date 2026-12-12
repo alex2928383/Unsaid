@@ -451,16 +451,15 @@ const q = input.value.trim();
     return;
   }
 
-  const { data, error } = await supabaseClient
-    .from("letters")
-    .select("recipient, content, created_at")
-    .eq("recipient", q)
-    .order("created_at", { ascending: false });
+  // Letters are read one name at a time (not case-sensitive); the database refuses bulk reads.
+  const { data, error } = await supabaseClient.rpc("letters_for", { p_name: q });
 
   if(error || !data || data.length === 0){
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "No letters were left for that name.";
+    empty.textContent = error && String(error.message || "").includes("too_many_searches")
+      ? "You have searched many names tonight. Rest a while, then come back."
+      : "No letters were left for that name.";
     box.appendChild(empty);
     return;
   }
