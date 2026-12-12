@@ -516,8 +516,9 @@ const q = input.value.trim();
   &nbsp;·&nbsp;
   <a href="/terms.html" style="color:inherit;text-decoration:none;">Terms & Conditions</a>
   <div style="margin-top:12px;">
-    © 2026 Unsaid
+    © <span id="uyear">2026</span> Unsaid
   </div>
+  <script>try{document.getElementById("uyear").textContent=String(new Date().getFullYear())}catch(e){}</script>
 </footer>
 
 
