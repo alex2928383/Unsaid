@@ -808,10 +808,18 @@ function typeSequence() {
               }, 1700);
             }, 1800);
 
-            // EJECT (later than before, so the invite can be read)
-            setTimeout(() => {
+            // EJECT (later than before, so the invite can be read).
+            // A tap on the Fewer Lines invite cancels it, so the page can never
+            // wipe itself to a blank tab while Fewer Lines is still loading.
+            const ejectTimer = setTimeout(() => {
               window.location.replace("about:blank");
             }, 12000);
+            const flLink = document.getElementById("flAfter");
+            if (flLink) {
+              const keep = () => clearTimeout(ejectTimer);
+              flLink.addEventListener("pointerdown", keep);
+              flLink.addEventListener("click", keep);
+            }
 
           });
 
