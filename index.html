@@ -1060,6 +1060,22 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
   </div>
 </div>
 
+<div id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle" hidden style="
+  position:fixed;inset:0;z-index:10001;background:#000;color:#f0f0f0;
+  font-family:Georgia,'Times New Roman',serif;overflow:auto;
+">
+  <div style="min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 20px;text-align:center">
+    <p id="shareSheetTitle" style="margin:0;font-size:.95rem;color:#bdbdbd;line-height:1.7;max-width:340px">Tell someone you did it, without saying what it said.</p>
+    <img id="shareImg" alt="A card that says: I left a letter I could never send. letterunsaid.com" style="display:block;width:auto;max-width:min(78vw,300px);max-height:56vh;box-shadow:0 20px 50px rgba(0,0,0,.6);background:#fff">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button type="button" id="shareNow" style="border:1px solid #f0f0f0;background:#f0f0f0;color:#0a0a0a;font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px;min-height:46px;cursor:pointer">Share</button>
+      <a id="shareSave" download="unsaid-letter.png" href="#" style="display:inline-flex;align-items:center;border:1px solid #737373;color:#f0f0f0;text-decoration:none;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px;min-height:20px">Save image</a>
+      <button type="button" id="shareClose" style="border:none;background:none;color:#bdbdbd;font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 14px;min-height:46px;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Close</button>
+    </div>
+    <p id="shareNote" aria-live="polite" style="margin:0;font-size:.8rem;color:#9a9a9a;line-height:1.6;max-width:320px">The card never shows your words or the name you wrote to. If the buttons don’t work here, press and hold the image to save it.</p>
+  </div>
+</div>
+
 <div id="blackout" style="
   position:fixed;
   inset:0;
@@ -1100,6 +1116,23 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
     you’re not alone.<br><span data-about>someone else left a letter tonight too</span><br>
     <span style="display:inline-block;margin-top:8px;letter-spacing:3px;color:#f0f0f0;border-bottom:1px solid #555;padding-bottom:2px;font-size:.85rem">READ ONE &rarr;</span>
   </a>
+  <button type="button" id="shareAfter" style="
+    position:absolute;
+    left:50%;
+    top:38%;
+    transform:translateX(-50%);
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:#bdbdbd;
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:.85rem;
+    letter-spacing:.3px;
+    min-height:44px;
+    padding:8px 14px;
+    opacity:0;
+    transition:opacity 1.6s ease;
+  "><span style="border-bottom:1px solid #555;padding-bottom:2px">share that you did it</span></button>
   <a id="flAfter" href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=after_letter&amp;utm_campaign=phase2" style="
     position:absolute;
     left:50%;
@@ -1167,6 +1200,59 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
    and stays open instead of fading to a blank page. */
 const HEAVY = /\b(kill(ing)? my ?self|end(ing)? my (own )?life|end it all|suicid(e|al)|(want|wanna|wish) (to )?die|don'?t want to (live|be alive|exist)|self[- ]?harm|(cut|cutting|hurt|hurting) my ?self|not (be|being) here anymore|magpakamatay|nagpakamatay|papatayin (ko )?(ang )?sarili|patayin (ang |ko )?(ang )?sarili|ayoko(ng)? (na(ng)? )?mabuhay|ayaw ko na(ng)? mabuhay|gusto ko na(ng)? mamatay|sana mamatay na ako)\b/i;
 let heavyLetter = false;
+let sealedFeeling = "";
+
+/* Share card: drawn on the visitor's own phone. Never the letter's words or the name it was written to. */
+const CARD_LINE = { missing:"It was about missing someone.", love:"It was about love.", family:"It was about family.",
+  thanks:"It was a thank-you.", sorry:"It was an apology.", goodbye:"It was a goodbye." };
+function drawShareCard(feeling){
+  const W = 1080, H = 1920, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d"), serif = '"Times New Roman", Times, Georgia, serif', ink = "#0a0a0a";
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = ink; x.lineWidth = 3; x.strokeRect(60, 60, W - 120, H - 120);
+  const spaced = (t, y, size, gap, color) => {
+    x.font = `${size}px ${serif}`; x.fillStyle = color; x.textBaseline = "alphabetic";
+    const ws = [...t].map(ch => x.measureText(ch).width), total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+    let px = (W - total) / 2; [...t].forEach((ch, i) => { x.fillText(ch, px, y); px += ws[i] + gap; });
+  };
+  const center = (t, y, font, color) => { x.font = font; x.fillStyle = color; x.textAlign = "center"; x.fillText(t, W / 2, y); x.textAlign = "start"; };
+  spaced("UNSAID", 300, 72, 30, ink);
+  const ew = 640, eh = 408, ex = (W - ew) / 2, ey = 640;
+  x.fillStyle = "#fbfaf7"; x.fillRect(ex, ey, ew, eh);
+  x.strokeStyle = ink; x.lineWidth = 3; x.strokeRect(ex, ey, ew, eh);
+  x.beginPath(); x.moveTo(ex, ey); x.lineTo(W / 2, ey + 226); x.lineTo(ex + ew, ey); x.stroke();
+  x.beginPath(); x.arc(W / 2, ey + 236, 54, 0, Math.PI * 2); x.fillStyle = ink; x.fill();
+  center("U", ey + 252, `44px ${serif}`, "#ffffff");
+  center("I left a letter", 1270, `86px ${serif}`, ink);
+  center("I could never send.", 1376, `86px ${serif}`, ink);
+  if (CARD_LINE[feeling]) center(CARD_LINE[feeling], 1490, `italic 50px ${serif}`, "#555555");
+  spaced("LETTERUNSAID.COM", 1730, 34, 9, "#555555");
+  return new Promise(res => c.toBlob(b => res(b), "image/png"));
+}
+async function openShareSheet(){
+  const sheet = document.getElementById("shareSheet"), img = document.getElementById("shareImg"),
+        save = document.getElementById("shareSave"), now = document.getElementById("shareNow"), note = document.getElementById("shareNote");
+  const blob = await drawShareCard(sealedFeeling);
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  img.src = url; save.href = url;
+  const file = new File([blob], "unsaid-letter.png", { type: "image/png" });
+  const canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  now.hidden = !canFiles;
+  now.onclick = async () => {
+    try { await navigator.share({ files: [file], title: "Unsaid" }); try{ gtag("event", "share_card", { method: "share" }); }catch(e){} }
+    catch (e) { if (e && e.name !== "AbortError") note.textContent = "Sharing didn’t open here. Press and hold the image to save it, or use Save image."; }
+  };
+  save.onclick = () => { try{ gtag("event", "share_card", { method: "save" }); }catch(e){} };
+  sheet.hidden = false;
+  (canFiles ? now : save).focus({ preventScroll: true });
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#shareAfter")) openShareSheet();
+  if (e.target.closest("#shareClose")) { document.getElementById("shareSheet").hidden = true; const b = document.getElementById("shareAfter"); if (b) b.focus({ preventScroll: true }); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { const sh = document.getElementById("shareSheet"); if (sh && !sh.hidden) sh.hidden = true; } });
 
 document.getElementById("sealLetter").addEventListener("click", async function () {
   heavyLetter = HEAVY.test(document.getElementById("letterText").value || "");
@@ -1174,6 +1260,7 @@ document.getElementById("sealLetter").addEventListener("click", async function (
   if(!allowed) return;
   try{
     const sa = document.getElementById("shelfAfter"), f = chosenFeeling || "";
+    sealedFeeling = f;
     sa.href = "/?read=" + (f || "any");
     sa.querySelector("[data-about]").textContent = f ? `someone else wrote about ${ABOUT[f]} too` : "someone else left a letter tonight too";
   }catch(e){}
@@ -1276,6 +1363,8 @@ function typeSequence() {
                   if (fl) fl.style.display = "none";
                   const sa = document.getElementById("shelfAfter");
                   if (sa) sa.style.display = "none";
+                  const sh = document.getElementById("shareAfter");
+                  if (sh) sh.style.display = "none";
                   if (sup) { sup.style.display = "block"; requestAnimationFrame(() => sup.style.opacity = "1"); }
                   return;
                 }
@@ -1283,6 +1372,8 @@ function typeSequence() {
                 if (fl) fl.style.opacity = "1";
                 const sa = document.getElementById("shelfAfter");
                 if (sa) sa.style.opacity = "1";
+                const sh = document.getElementById("shareAfter");
+                if (sh) sh.style.opacity = "1";
               }, 1700);
             }, 1800);
 
@@ -1293,7 +1384,7 @@ function typeSequence() {
             const ejectTimer = heavyLetter ? null : setTimeout(() => {
               window.location.replace("about:blank");
             }, 12000);
-            ["flAfter", "shelfAfter"].forEach(id => {
+            ["flAfter", "shelfAfter", "shareAfter"].forEach(id => {
               const link = document.getElementById(id);
               if (!link) return;
               const keep = () => clearTimeout(ejectTimer);
