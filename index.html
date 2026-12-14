@@ -316,6 +316,12 @@ textarea{
 .noMatch{margin-top:22px;padding:26px 24px;border:1px dashed #999;text-align:center;line-height:1.7}
 .noMatch p{margin:0 0 14px}
 .noMatch .nextBtn{margin:0 0 16px}
+.trRow{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.trBtn{background:none;border:1px solid var(--line);font:inherit;font-size:.8rem;color:#333;cursor:pointer;padding:8px 14px;min-height:40px}
+.trBtn:hover{border-color:#000}
+.trBtn:focus-visible{outline:2px dashed #000;outline-offset:2px}
+.trNote{font-size:.8rem;color:#666;font-style:italic}
+.translated{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);white-space:pre-line;color:#333}
 .empty{
   margin-top:40px;
   font-style:italic;
@@ -658,7 +664,56 @@ function letterCard(l, tag){
   body.textContent = l.content;
   letter.appendChild(nameTag);
   letter.appendChild(body);
+  const tr = translateRow(l.content, letter);
+  if(tr) letter.appendChild(tr);
   return letter;
+}
+/* Translate: offered when a letter isn't in the reader's language. The browser translates on the page
+   when it can (newer Chrome); otherwise the letter opens in Google Translate in a new tab. */
+const TL_WORDS = new Set("ang ng mga ko ako ikaw mo sa hindi sana kita mahal lang talaga siya po ito yung kung pero kasi naman rin ba nga natin namin ninyo kayo tayo sila niya akin iyo ngayon wala meron gusto alam ganun ganon diba sobra salamat patawad kahit lahat bakit paano sayo sakin nung noon".split(" "));
+function letterLang(t){
+  if(/[\u0400-\u04FF\u0590-\u06FF\u0900-\u0DFF\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(t)) return "other";
+  const words = String(t).toLowerCase().match(/[a-zñ']+/g) || [];
+  if(words.length < 3) return "en";
+  let hits = 0; words.forEach(x => { if(TL_WORDS.has(x)) hits++; });
+  return hits >= 2 && hits / words.length >= 0.12 ? "tl" : "en";
+}
+const READER_LANG = (() => {
+  const l = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+  return /^(fil|tl)/.test(l) ? "tl" : l.split("-")[0] || "en";
+})();
+function translateRow(text, card){
+  const lang = letterLang(text);
+  if(!(lang === "other" || (lang === "tl" && READER_LANG !== "tl") || (lang === "en" && READER_LANG !== "en"))) return null;
+  const row = document.createElement("div"); row.className = "trRow";
+  const b = document.createElement("button"); b.type = "button"; b.className = "trBtn";
+  b.textContent = "Translate";
+  const note = document.createElement("span"); note.className = "trNote";
+  let shown = null;
+  b.onclick = async () => {
+    if(shown){ const hide = !shown.hidden; shown.hidden = hide; b.textContent = hide ? "Show translation" : "Hide translation"; return; }
+    b.disabled = true; note.textContent = "One moment…";
+    const src = lang === "other" ? null : lang;
+    try{
+      if(src && "Translator" in self){
+        const a = await self.Translator.availability({ sourceLanguage: src, targetLanguage: READER_LANG });
+        if(a && a !== "unavailable"){
+          const t = await self.Translator.create({ sourceLanguage: src, targetLanguage: READER_LANG });
+          const out = await t.translate(text);
+          shown = document.createElement("div"); shown.className = "translated"; shown.textContent = out;
+          row.after(shown);
+          note.textContent = "Translated by your browser. It may miss what the writer meant.";
+          b.textContent = "Hide translation"; b.disabled = false;
+          return;
+        }
+      }
+    }catch(e){}
+    window.open(`https://translate.google.com/?sl=auto&tl=${encodeURIComponent(READER_LANG)}&text=${encodeURIComponent(String(text).slice(0, 4000))}&op=translate`, "_blank", "noopener");
+    note.textContent = "Opened in Google Translate, in a new tab.";
+    b.disabled = false;
+  };
+  row.appendChild(b); row.appendChild(note);
+  return row;
 }
 function envelopeFor(l){
 
