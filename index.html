@@ -266,6 +266,18 @@ textarea{
 }
 .reportBtn:hover{color:var(--ink)}
 .reportBtn:focus-visible{outline:1px dashed #000;outline-offset:2px}
+.prompts{margin:14px 0 4px}
+.plabel{font-size:.75rem;font-style:italic;color:#666;margin-bottom:10px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{
+  border:1px solid #d4d4d4;background:#fff;color:#333;cursor:pointer;
+  font:inherit;font-size:.88rem;font-style:italic;line-height:1.4;
+  padding:9px 13px;min-height:44px;text-align:left;
+  transition:border-color .2s,background .2s;
+}
+.pchip:hover{border-color:var(--ink)}
+.pchip:focus-visible{outline:1px dashed #000;outline-offset:2px}
+.pchip.more{font-style:normal;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-style:dashed}
 .empty{
   margin-top:40px;
   font-style:italic;
@@ -366,6 +378,10 @@ textarea{
   </div>
 
   <label>Letter</label>
+  <div class="prompts" id="prompts">
+    <div class="plabel">Not sure where to start? Tap one.</div>
+    <div class="pchips" id="pchips"></div>
+  </div>
   <textarea id="letterText" placeholder="I’ve carried this longer than I should have…"></textarea>
 <div
   id="emptyWarning"
@@ -412,6 +428,53 @@ textarea{
 </div>
 
 <script>
+/* Writing prompts: a first line for anyone who freezes at the blank page. */
+const STARTERS = [
+  "There’s something I never told you…",
+  "I’m sorry for…",
+  "Thank you for…",
+  "I still think about the day…",
+  "I forgive you for…",
+  "I hope you know…",
+  "If I could see you one more time, I would…",
+  "I miss the way you…",
+  "This Christmas, I wish…",
+  "I was never angry at you. I was…",
+  "Hindi ko nasabi sa’yo na…",
+  "Salamat sa lahat ng…",
+  "Miss na kita, kasi…",
+  "Patawad kung…"
+];
+let lastStarter = "";
+function showStarters(){
+  const box = document.getElementById("pchips");
+  if (!box) return;
+  const picks = STARTERS.slice().sort(() => Math.random() - 0.5).slice(0, 5);
+  box.textContent = "";
+  picks.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pchip"; b.textContent = t;
+    b.onclick = () => useStarter(t);
+    box.appendChild(b);
+  });
+  const more = document.createElement("button");
+  more.type = "button"; more.className = "pchip more"; more.textContent = "More ideas";
+  more.onclick = showStarters;
+  box.appendChild(more);
+}
+function useStarter(t){
+  const ta = document.getElementById("letterText");
+  const start = t.replace(/…$/, "") + " ";
+  const cur = ta.value;
+  // an empty letter (or one holding only the last starter) gets the new one; otherwise it starts a new paragraph
+  ta.value = (!cur.trim() || cur === lastStarter) ? start : cur.replace(/\s*$/, "") + "\n\n" + start;
+  lastStarter = ta.value === start ? start : "";
+  ta.focus();
+  const end = ta.value.length; ta.setSelectionRange(end, end);
+  ta.scrollTop = ta.scrollHeight;
+}
+showStarters();
+
 async function submitLetter(){
   const firstName = document.getElementById("firstName");
   const letterText = document.getElementById("letterText");
