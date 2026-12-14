@@ -551,7 +551,7 @@ async function submitLetter(){
     console.error("supabaseClient insert failed:", error.message);
     const m = String(error.message || "");
     warning.textContent =
-      m.includes("duplicate_letter") ? "This letter has already been sealed." :
+      m.includes("duplicate_letter") ? "You just sealed this exact letter, so it’s already on its way. Change a word if you meant to send another." :
       m.includes("contact_info") ? "Letters can’t include phone numbers, email addresses or social media handles. Please take them out, to keep everyone safe." :
       m.includes("link_in_letter") ? "Letters can’t include links. Please take the link out." :
       m.includes("hateful_words") ? "Unsaid is a gentle place, and this letter includes a slur. Please say it another way." :
