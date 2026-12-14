@@ -62,7 +62,7 @@
 
   <main class="page">
     <h1>Privacy Policy</h1>
-    <div class="date">Last updated: December 17, 2025</div>
+    <div class="date">Last updated: December 13, 2026</div>
 
     <p>Unsaid respects privacy, especially in a space built for what cannot be spoken aloud.</p>
 
@@ -74,6 +74,12 @@
       However, limited data may be collected automatically, including IP addresses, basic server logs,
       browser information, device data, and cookies or similar technologies used by hosting, analytics,
       or advertising services.
+    </p>
+
+    <p>
+      If you choose to join the updates list, we keep the email address you give us so we can send
+      occasional notes about Unsaid. It is stored separately from letters, is never attached to anything
+      you write, and is never sold or shared. You can leave the list at any time below.
     </p>
 
     <h2>2. Anonymous Content</h2>
@@ -123,7 +129,35 @@
       For questions, concerns, or takedown requests, contact:<br>
       <strong>unsaidletters1@gmail.com</strong>
     </p>
+    <h2 id="unsub">10. Leaving the updates list</h2>
+    <p>Enter the address you signed up with and we’ll stop writing to it.</p>
+    <form id="unsubForm" autocomplete="off" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 4px">
+      <label for="unsubEmail" style="flex:1 1 240px;font-size:.8rem;color:#555">Your email
+        <input id="unsubEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" style="display:block;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #111;padding:10px 4px;font:inherit;font-size:16px;background:transparent"></label>
+      <button type="submit" style="padding:12px 24px;min-height:46px;border:1px solid #111;background:#fff;font:inherit;cursor:pointer">Unsubscribe</button>
+    </form>
+    <p id="unsubMsg" aria-live="polite" style="font-style:italic;color:#555;min-height:1.6em"></p>
   </main>
+<script>
+(function(){
+  const f = document.getElementById("unsubForm"), i = document.getElementById("unsubEmail"), m = document.getElementById("unsubMsg");
+  const RE = /^[^@\s<>",;]+@[^@\s<>",;]+\.[A-Za-z]{2,}$/;
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = i.value.trim();
+    if(!RE.test(v)){ m.textContent = "That email address doesn’t look right."; return; }
+    m.textContent = "One moment…";
+    try {
+      const r = await fetch("https://bwmvraswkesolsaybokv.supabase.co/rest/v1/rpc/unsubscribe", { method: "POST",
+        headers: { "Content-Type": "application/json", apikey: "sb_publishable_8ROrfyQn3NkpS9Fqvvx80A_QYWVtuCS", Authorization: "Bearer sb_publishable_8ROrfyQn3NkpS9Fqvvx80A_QYWVtuCS" },
+        body: JSON.stringify({ p_email: v }) });
+      if(!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.message || ""); }
+      i.value = ""; m.textContent = "Done. You won’t receive update emails at that address.";
+      try { localStorage.removeItem("unsaid_joined"); } catch(e){}
+    } catch(err){ m.textContent = err.message && /look right|wait/.test(err.message) ? err.message : "That didn’t go through. Please try again, or write to us."; }
+  });
+})();
+</script>
 
 </body>
 </html>

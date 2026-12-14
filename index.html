@@ -735,6 +735,53 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
   <a class="fl-invite-btn" href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=invite_card&amp;utm_campaign=phase2">Play Fewer Lines</a>
 </section>
 
+<form class="ujoin" id="uJoin" aria-labelledby="uJoinHead" autocomplete="off" novalidate>
+  <input class="uhp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="ujoin-label">Stay in touch</div>
+  <h2 id="uJoinHead">Hear when something new opens on Unsaid.</h2>
+  <div class="ujoin-row">
+    <label for="uJoinEmail"><span class="ujoin-label">Your email</span>
+      <input type="email" id="uJoinEmail" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+    <button type="submit">Keep me posted</button>
+  </div>
+  <p class="ujoin-fine" id="uJoinMsg" aria-live="polite">A short, quiet note now and then. Your letters stay anonymous; your email is never shared and never tied to them.</p>
+</form>
+<style>
+.ujoin{max-width:620px;margin:80px auto 0;text-align:center}
+.ujoin-label{display:block;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.ujoin h2{font-size:1.4rem;font-weight:400;margin:10px 0 14px;line-height:1.4}
+.ujoin-row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.ujoin-row label{flex:1 1 240px;text-align:left;margin-top:0}
+.ujoin-row input{margin-top:6px}
+.ujoin button{padding:12px 30px;min-height:46px;border:1px solid var(--ink);background:#000;color:#fff;cursor:pointer;font-family:inherit;letter-spacing:2px;text-transform:uppercase;font-size:.75rem}
+.ujoin button:hover{background:#333}
+.ujoin button:disabled{opacity:.5;cursor:default}
+.ujoin button:focus-visible,.ujoin input:focus-visible{outline:2px dashed #000;outline-offset:3px}
+.ujoin-fine{font-style:italic;color:#555;font-size:.9rem;line-height:1.6;margin:14px auto 0;max-width:520px}
+.uhp{position:absolute!important;left:-10000px!important;width:1px;height:1px;opacity:0}
+</style>
+<script>
+(function(){
+  const form = document.getElementById("uJoin"); if(!form) return;
+  const input = document.getElementById("uJoinEmail"), msg = document.getElementById("uJoinMsg"), btn = form.querySelector("button");
+  const RE = /^[^@\s<>",;]+@[^@\s<>",;]+\.[A-Za-z]{2,}$/;
+  const THANKS = "Thank you. We’ll write when something new opens.";
+  try { if(localStorage.getItem("unsaid_joined") === "1"){ msg.textContent = "You’re on the list. Thank you."; } } catch(e){}
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = input.value.trim();
+    if(!RE.test(v)){ msg.textContent = "That email address doesn’t look right."; return; }
+    if(form.querySelector(".uhp").value){ input.value = ""; msg.textContent = THANKS; return; }
+    btn.disabled = true; msg.textContent = "One moment…";
+    const { error } = await supabaseClient.rpc("subscribe", { p_email: v, p_source: "footer" });
+    btn.disabled = false;
+    if(error){ msg.textContent = error.message && !/fetch|network/i.test(error.message) ? error.message : "That didn’t send. Please try again."; return; }
+    input.value = ""; msg.textContent = THANKS;
+    try { localStorage.setItem("unsaid_joined", "1"); } catch(e){}
+  });
+})();
+</script>
+
 <style>
 .fl-invite{max-width:900px;margin:80px auto 0;padding:46px 40px;border:1px solid var(--ink);text-align:center;background:#ffffff}
 .fl-invite-label{font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
