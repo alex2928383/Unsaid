@@ -266,6 +266,46 @@ textarea{
 }
 .reportBtn:hover{color:var(--ink)}
 .reportBtn:focus-visible{outline:1px dashed #000;outline-offset:2px}
+/* Mailbox: shelves, one-at-a-time reader, sealed envelopes */
+.mbIntro{text-align:center;font-size:1.6rem;font-weight:400;margin:0 0 10px}
+.mbSub{text-align:center;font-style:italic;color:#555;margin:0 0 34px;line-height:1.6}
+.shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:720px){.shelves{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.shelf{font:inherit;text-align:left;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;
+  padding:16px 14px;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:.15s}
+.shelf:hover,.shelf[aria-pressed="true"]{background:#000;color:#fff}
+.shelf b{font-weight:400;font-size:1.1rem}
+.shelf small{font-size:.66rem;letter-spacing:1px;text-transform:uppercase;color:#666}
+.shelf:hover small,.shelf[aria-pressed="true"] small{color:#cfcfcf}
+.shelf:focus-visible,.feltBtn:focus-visible,.nextBtn:focus-visible,.envelope:focus-visible,.quiet:focus-visible,.feel:focus-visible{outline:2px dashed #000;outline-offset:3px}
+#reader{margin-top:44px}
+#reader[hidden]{display:none}
+.readerTop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.quiet{background:none;border:none;font:inherit;color:var(--muted);cursor:pointer;min-height:44px;padding:8px 0;letter-spacing:1px;text-transform:uppercase;font-size:.7rem;text-decoration:underline;text-underline-offset:3px}
+.quiet:hover{color:var(--ink)}
+.readerActions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+.feltBtn,.nextBtn{font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:12px 20px;min-height:46px;border:1px solid var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.feltBtn{background:#fff;color:var(--ink)}
+.feltBtn[aria-pressed="true"]{background:#000;color:#fff}
+.feltBtn[aria-pressed="true"] svg{fill:#fff}
+.nextBtn{background:#000;color:#fff}
+.nextBtn:hover{background:#333}
+.feltLine{text-align:center;color:#555;font-size:.95rem;margin-top:14px;min-height:1.4em}
+.orName{margin:60px 0 0;padding-top:34px;border-top:1px solid var(--line);text-align:center;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.foundLine{margin-top:40px;text-align:center;font-style:italic;color:#444;font-size:1.1rem}
+.envelope{display:block;width:100%;position:relative;height:128px;margin-top:22px;border:1px solid var(--ink);background:#fbfaf7;cursor:pointer;font:inherit;color:var(--ink);padding:0;box-shadow:0 10px 24px rgba(0,0,0,.08);transition:transform .15s}
+.envelope:hover{transform:translateY(-2px)}
+.envelope svg.flap{position:absolute;inset:0;width:100%;height:100%}
+.envelope .wax{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#000;color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+.envelope .envDate{position:absolute;left:14px;bottom:10px;font-size:.66rem;letter-spacing:1px;text-transform:uppercase;color:#666}
+.envelope .envOpen{position:absolute;right:14px;bottom:10px;font-style:italic;font-size:.85rem}
+.letter.opening{animation:unfold .45s ease}
+@keyframes unfold{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.letter.opening{animation:none}.envelope:hover{transform:none}}
+.feelPick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.feel{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+.feel[aria-pressed="true"]{border-color:#000;background:#000;color:#fff}
+@media(max-width:700px){.mailbox-section{padding:44px 22px}.letter{padding:34px 24px}}
 .empty{
   margin-top:40px;
   font-style:italic;
@@ -380,6 +420,16 @@ textarea{
   An empty letter cannot be released.
 </div>
 
+  <label id="feelLabel">What is this letter about? <span style="text-transform:none">(optional)</span></label>
+  <div class="feelPick" id="feelPick" role="group" aria-labelledby="feelLabel">
+    <button type="button" class="feel" data-f="missing" aria-pressed="false">Missing someone</button>
+    <button type="button" class="feel" data-f="love" aria-pressed="false">Love</button>
+    <button type="button" class="feel" data-f="family" aria-pressed="false">Family</button>
+    <button type="button" class="feel" data-f="thanks" aria-pressed="false">Thank you</button>
+    <button type="button" class="feel" data-f="sorry" aria-pressed="false">I’m sorry</button>
+    <button type="button" class="feel" data-f="goodbye" aria-pressed="false">Goodbye</button>
+  </div>
+  <div style="font-size:.75rem;color:#666;margin-top:8px;font-style:italic;">This helps someone carrying the same thing find your letter. The name you wrote to stays hidden on the shelves.</div>
   <div class="signature">— unsigned</div>
 
 <button class="seal" id="sealLetter">Seal Letter</button>
@@ -391,12 +441,25 @@ textarea{
     <h2>Mailbox</h2>
   </div>
 
+  <h3 class="mbIntro">What are you carrying tonight?</h3>
+  <p class="mbSub">Read letters by feeling, one at a time. Names stay hidden on the shelves.</p>
+  <div class="shelves" id="shelves" role="group" aria-label="Shelves of letters">
+    <button type="button" class="shelf" data-f="missing" aria-pressed="false"><b>Missing someone</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="love" aria-pressed="false"><b>Love</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="family" aria-pressed="false"><b>Family</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="thanks" aria-pressed="false"><b>Thank you</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="sorry" aria-pressed="false"><b>I’m sorry</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="goodbye" aria-pressed="false"><b>Goodbye</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="" aria-pressed="false"><b>Anything</b><small data-n>Open shelf</small></button>
+  </div>
+  <div id="reader" hidden aria-live="polite"></div>
+
+  <div class="orName">Or find letters left for a name</div>
   <div class="search">
-    <label>Search for</label>
-    <input id="searchFirst" placeholder="Jane Doe">
+    <label for="searchFirst">Search for</label>
+    <input id="searchFirst" placeholder="Jane Doe" autocomplete="off">
     <button onclick="searchLetters()">Search</button>
   </div>
-
   <div id="results"></div>
   <!-- AdSense Slot (loads only after a letter exists) -->
 <div id="adsense-slot" style="display:none; margin:80px auto; max-width:760px;">
@@ -433,7 +496,8 @@ async function submitLetter(){
     .from("letters")
     .insert({
       recipient: name,
-      content: text
+      content: text,
+      feeling: chosenFeeling
     });
 
   if(error){
@@ -511,26 +575,155 @@ const q = input.value.trim();
     return;
   }
 
-  data.forEach(l => {
-    const letter = document.createElement("div");
-    letter.className = "letter";
+  const n = data.length;
+  const line = document.createElement("div");
+  line.className = "foundLine";
+  line.textContent = n === 1 ? `One letter was left for ${data[0].recipient}.` : `${numberWord(n)} letters were left for ${data[0].recipient}.`;
+  box.appendChild(line);
+  data.forEach(l => box.appendChild(envelopeFor(l)));
+}
+function numberWord(n){
+  const w = ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
+  return n < w.length ? w[n] : String(n);
+}
+function shortDate(d){
+  try { return new Date(d).toLocaleDateString(undefined, { month:"short", day:"numeric", year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }); }
+  catch(e){ return ""; }
+}
+const HEART = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+/* "I felt this": a quiet way to tell a writer they are not alone. Once per letter. */
+function feltButton(id, count, mine, lineEl){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "feltBtn";
+  b.setAttribute("aria-pressed", mine ? "true" : "false");
+  b.innerHTML = HEART + "<span>I felt this</span>";
+  const say = (c, me) => {
+    if(!lineEl) return;
+    lineEl.textContent = !c ? "" : me ? (c === 1 ? "You felt this." : `You and ${c - 1} ${c - 1 === 1 ? "other" : "others"} felt this.`) : `${c} ${c === 1 ? "person" : "people"} felt this.`;
+  };
+  say(count, mine);
+  b.onclick = async () => {
+    if(b.getAttribute("aria-pressed") === "true") return;
+    b.setAttribute("aria-pressed", "true");
+    const { data, error } = await supabaseClient.rpc("felt_letter", { p_id: id });
+    if(error){ b.setAttribute("aria-pressed", "false"); if(lineEl) lineEl.textContent = "That didn’t go through. Please try again."; return; }
+    say(typeof data === "number" ? data : (count || 0) + 1, true);
+  };
+  return b;
+}
+function letterCard(l, tag){
+  const letter = document.createElement("div");
+  letter.className = "letter opening";
+  const nameTag = document.createElement("div");
+  nameTag.className = "nameTag";
+  nameTag.textContent = tag;
+  const body = document.createElement("div");
+  body.style.whiteSpace = "pre-line";
+  body.textContent = l.content;
+  letter.appendChild(nameTag);
+  letter.appendChild(body);
+  return letter;
+}
+function envelopeFor(l){
 
-    const nameTag = document.createElement("div");
-    nameTag.className = "nameTag";
-    nameTag.textContent = `To ${l.recipient}`;
+  const env = document.createElement("button");
+  env.type = "button"; env.className = "envelope";
+  const when = shortDate(l.created_at);
+  env.setAttribute("aria-label", `Open the letter${when ? " from " + when : ""}`);
+  env.innerHTML = '<svg class="flap" aria-hidden="true" viewBox="0 0 348 128" preserveAspectRatio="none"><path d="M0 0 L174 70 L348 0" fill="none" stroke="#0a0a0a" stroke-width="1"/></svg><span class="wax" aria-hidden="true">U</span><span class="envDate"></span><span class="envOpen">Tap to open</span>';
+  env.querySelector(".envDate").textContent = when ? `Sealed ${when}` : "Sealed";
+  env.onclick = () => {
+    const card = letterCard(l, `To ${l.recipient}${when ? " · " + when : ""}`);
+    const acts = document.createElement("div"); acts.className = "readerActions";
+    const felt = document.createElement("div"); felt.className = "feltLine";
+    acts.appendChild(feltButton(l.id, 0, false, felt));
+    const fold = document.createElement("button"); fold.type = "button"; fold.className = "quiet"; fold.textContent = "Fold it back";
+    fold.onclick = () => { card.replaceWith(env); env.focus(); };
+    acts.appendChild(fold);
+    card.appendChild(acts); card.appendChild(felt);
+    if (l.id) card.appendChild(reportRow(l.id));
+    env.replaceWith(card);
+    fold.focus({ preventScroll: true });
+  };
 
-    const body = document.createElement("div");
-    body.style.whiteSpace = "pre-line";
-    body.textContent = l.content;
-
-    letter.appendChild(nameTag);
-    letter.appendChild(body);
-    if (l.id) letter.appendChild(reportRow(l.id));
-    box.appendChild(letter);
-  });
+  return env;
 }
 
+/* Shelves: one letter at a time, at random, from a feeling. The name it was written to is never shown here. */
+const FEEL_NAME = { missing:"Missing someone", love:"Love", family:"Family", thanks:"Thank you", sorry:"I’m sorry", goodbye:"Goodbye", "":"Anything" };
+let shelfNow = null, seenOnShelf = [];
+async function loadShelfCounts(){
+  const { data, error } = await supabaseClient.rpc("shelf_counts");
+  if(error || !data) return;
+  const by = {}; let all = 0;
+  data.forEach(r => { by[r.feeling] = r.n; all += r.n; });
+  document.querySelectorAll(".shelf").forEach(b => {
+    const f = b.dataset.f, n = f ? (by[f] || 0) : all;
+    if(n) b.querySelector("[data-n]").textContent = `${n} ${n === 1 ? "letter" : "letters"}`;
+  });
+}
+async function openShelf(f){
+  shelfNow = f; seenOnShelf = [];
+  document.querySelectorAll(".shelf").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false"));
+  await nextLetter(true);
+}
+async function nextLetter(first){
+  const reader = document.getElementById("reader");
+  reader.hidden = false;
+  const { data, error } = await supabaseClient.rpc("next_letter", { p_feeling: shelfNow || null, p_seen: seenOnShelf });
+  reader.innerHTML = "";
+  const top = document.createElement("div"); top.className = "readerTop";
+  const where = document.createElement("span"); where.textContent = FEEL_NAME[shelfNow || ""];
+  const back = document.createElement("button"); back.type = "button"; back.className = "quiet"; back.textContent = "Back to shelves";
+  back.onclick = () => {
+    reader.hidden = true; reader.innerHTML = ""; shelfNow = null;
+    document.querySelectorAll(".shelf").forEach(b => b.setAttribute("aria-pressed", "false"));
+    document.getElementById("shelves").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  top.appendChild(where); top.appendChild(back);
+  reader.appendChild(top);
+  const l = data && data[0];
+  if(error || !l){
+    const empty = document.createElement("div"); empty.className = "empty";
+    empty.textContent = error && String(error.message || "").includes("too_many_reads")
+      ? "You have read many letters tonight. Rest a while, then come back."
+      : seenOnShelf.length ? "You have read every letter on this shelf. Maybe it’s time to write your own." : "This shelf is empty for now.";
+    reader.appendChild(empty);
+    if(seenOnShelf.length){
+      const w = document.createElement("button"); w.type = "button"; w.className = "nextBtn"; w.style.marginTop = "20px"; w.textContent = "Write a letter";
+      w.onclick = () => { document.getElementById("letterText").scrollIntoView({ behavior:"smooth", block:"center" }); setTimeout(() => document.getElementById("letterText").focus({ preventScroll:true }), 500); };
+      reader.appendChild(w);
+    }
+    return;
+  }
+  seenOnShelf.push(l.id);
+  const when = shortDate(l.created_at);
+  const card = letterCard(l, `A letter to someone${when ? " · " + when : ""}`);
+  const sig = document.createElement("div"); sig.className = "signature"; sig.style.marginTop = "26px"; sig.textContent = "— unsigned";
+  card.appendChild(sig);
+  card.appendChild(reportRow(l.id));
+  reader.appendChild(card);
+  const acts = document.createElement("div"); acts.className = "readerActions";
+  const felt = document.createElement("div"); felt.className = "feltLine";
+  acts.appendChild(feltButton(l.id, l.felt, l.felt_by_me, felt));
+  const next = document.createElement("button"); next.type = "button"; next.className = "nextBtn";
+  next.textContent = l.left_on_shelf > 0 ? "Next letter →" : "That was the last one";
+  next.onclick = () => nextLetter(false);
+  acts.appendChild(next);
+  reader.appendChild(acts); reader.appendChild(felt);
+  if(first) reader.scrollIntoView({ behavior: "smooth", block: "start" });
+  else card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.querySelectorAll(".shelf").forEach(b => b.addEventListener("click", () => openShelf(b.dataset.f)));
+document.getElementById("searchFirst").addEventListener("keydown", e => { if(e.key === "Enter") searchLetters(); });
+loadShelfCounts();
 
+/* Writer picks a feeling (optional); tap again to clear. */
+let chosenFeeling = null;
+document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("click", () => {
+  chosenFeeling = chosenFeeling === b.dataset.f ? null : b.dataset.f;
+  document.querySelectorAll("#feelPick .feel").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === chosenFeeling ? "true" : "false"));
+}));
 </script>
 
   
@@ -948,7 +1141,7 @@ function typeSequence() {
     document.body.appendChild(script);
   }
 
-  const results = document.getElementById("results");
+  const results = document.querySelector(".mailbox-section");
   if(!results) return;
 
   const observer = new MutationObserver(() => {
