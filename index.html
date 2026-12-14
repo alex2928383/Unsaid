@@ -1152,6 +1152,93 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
   </div>
 </div>
 
+<div id="mailScene" role="dialog" aria-modal="true" aria-labelledby="msTitle" hidden>
+  <div class="ms-wrap">
+    <div class="ms-stage" aria-hidden="true">
+      <div class="ms-paper"><i></i><i></i><span></span><span></span><span class="short"></span></div>
+      <div class="ms-env"><svg viewBox="0 0 220 140" preserveAspectRatio="none"><path d="M0 0 L110 76 L220 0" fill="none" stroke="#0a0a0a" stroke-width="1"/></svg><b>U</b><small>No return address</small></div>
+      <div class="ms-box"><div class="ms-dome"><div class="ms-slot"></div></div><div class="ms-flag"></div><div class="ms-post"></div></div>
+    </div>
+    <p class="ms-caption" id="msCaption" aria-live="polite"></p>
+    <div class="ms-end" id="msEnd" hidden>
+      <h2 id="msTitle" tabindex="-1">It’s in the mailbox now.</h2>
+      <p id="msSub" class="ms-sub"></p>
+      <div id="msSupport" class="ms-support" hidden>
+        If you are carrying something heavy right now, you don’t have to carry it alone.
+        <span class="ms-sl">Philippines · NCMH Crisis Hotline · 24/7, free</span>
+        <a href="tel:1553">1553</a> · <a href="tel:+639190571553">0919-057-1553</a> · <a href="tel:+639178998727">0917-899-8727</a>
+        <span class="ms-sl2">Anywhere else: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></span>
+      </div>
+      <div class="ms-actions">
+        <a id="msRead" class="ms-btn ms-dark" href="/?read=any">Read one like it</a>
+        <button type="button" id="msShare" class="ms-btn">Share that you did it</button>
+        <a id="msSave" class="ms-quiet" download="my-unsaid-letter.png" href="#">Save my letter</a>
+      </div>
+      <img id="msLetterImg" hidden alt="Your letter">
+      <p id="msNote" class="ms-note" aria-live="polite"></p>
+      <a class="ms-fl" href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=after_letter&amp;utm_campaign=mailbox">when the words won’t come, there’s a quieter game · <span>Fewer Lines &rarr;</span></a>
+      <button type="button" id="msLeave" class="ms-quiet">Leave quietly</button>
+    </div>
+  </div>
+</div>
+<style>
+#mailScene{position:fixed;inset:0;z-index:9998;background:#fff;color:#0a0a0a;font-family:"Times New Roman",Times,serif;overflow:auto}
+#mailScene[hidden]{display:none}
+.ms-wrap{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:36px 22px;text-align:center}
+.ms-stage{position:relative;width:300px;height:260px;flex:none}
+.ms-paper,.ms-env,.ms-box{position:absolute;left:50%;opacity:0}
+.ms-paper{top:20px;width:150px;height:200px;margin-left:-75px;border:1px solid #0a0a0a;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.10);transform-origin:50% 0}
+.ms-paper i{position:absolute;left:0;right:0;border-top:1px dashed #9a9a9a}
+.ms-paper i:nth-child(1){top:66px}.ms-paper i:nth-child(2){top:133px}
+.ms-paper span{display:block;height:1px;background:#d1d5db;margin:22px 16px 0}
+.ms-paper span.short{width:55%}
+.ms-env{top:50px;width:220px;height:140px;margin-left:-110px;border:1px solid #0a0a0a;background:#fbfaf7;box-shadow:0 16px 34px rgba(0,0,0,.12)}
+.ms-env svg{position:absolute;inset:0;width:100%;height:100%}
+.ms-env b{position:absolute;left:50%;top:56px;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#0a0a0a;color:#fff;font-weight:400;display:flex;align-items:center;justify-content:center;font-size:15px;transform:scale(0)}
+.ms-env small{position:absolute;left:10px;bottom:6px;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#666}
+.ms-box{top:96px;width:150px;height:164px;margin-left:-75px}
+.ms-dome{position:absolute;left:0;right:0;top:0;height:110px;border:2px solid #0a0a0a;border-bottom-width:2px;border-radius:70px 70px 0 0;background:#fff;box-sizing:border-box}
+.ms-slot{position:absolute;left:30px;right:30px;top:40px;height:6px;background:#0a0a0a}
+.ms-flag{position:absolute;right:-12px;top:26px;width:12px;height:38px;background:#0a0a0a;transform-origin:50% 100%;transform:rotate(90deg)}
+.ms-post{position:absolute;left:66px;top:110px;width:18px;height:54px;background:#0a0a0a}
+.ms-caption{margin:0;min-height:1.6em;font-size:1.15rem;font-style:italic;color:#444}
+/* stage 1: the letter folds in three */
+#mailScene.s1 .ms-paper{animation:msIn .35s ease forwards,msFold 1s ease .6s forwards}
+@keyframes msIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes msFold{0%{opacity:1;transform:scaleY(1)}70%{opacity:1;transform:scaleY(.34)}100%{opacity:0;transform:scaleY(.34) translateY(40px)}}
+/* stage 2: an envelope, pressed shut */
+#mailScene.s2 .ms-env{animation:msIn .4s ease forwards}
+#mailScene.s2 .ms-env b,#mailScene.s3 .ms-env b,#mailScene.end .ms-env b{animation:msStamp .45s cubic-bezier(.3,1.6,.5,1) .55s forwards}
+@keyframes msStamp{from{transform:scale(0)}to{transform:scale(1)}}
+/* stage 3: into the mailbox */
+#mailScene.s3 .ms-box,#mailScene.end .ms-box{opacity:1;transition:opacity .4s ease}
+#mailScene.s3 .ms-env{opacity:1;animation:msDrop .9s ease-in .45s forwards}
+@keyframes msDrop{to{opacity:0;transform:translateY(52px) scale(.3)}}
+#mailScene.s3 .ms-flag,#mailScene.end .ms-flag{transition:transform .5s ease 1.3s;transform:rotate(0)}
+#mailScene.end .ms-stage{height:170px}
+#mailScene.end .ms-box{top:4px}
+.ms-end{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:360px;width:100%}
+.ms-end[hidden]{display:none}
+.ms-end h2{margin:0;font-weight:400;font-size:1.6rem;outline:none}
+.ms-sub{margin:0;color:#555;line-height:1.7}
+.ms-support{border:1px dashed #999;padding:14px 16px;line-height:1.8;font-size:.95rem}
+.ms-support span{display:block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:#666;margin-top:6px}
+.ms-support .ms-sl2{text-transform:none;letter-spacing:0;font-size:.85rem}
+.ms-support a{color:#0a0a0a}
+.ms-actions{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}
+.ms-btn{display:block;box-sizing:border-box;width:100%;padding:15px;min-height:48px;border:1px solid #0a0a0a;background:#fff;color:#0a0a0a;font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.ms-btn.ms-dark{background:#0a0a0a;color:#fff}
+.ms-btn[hidden]{display:none}
+.ms-btn:hover{background:#333;color:#fff}
+.ms-quiet{background:none;border:none;font:inherit;color:#555;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;padding:12px;min-height:44px;cursor:pointer}
+#msLetterImg{max-width:min(78vw,280px);max-height:50vh;border:1px solid #d1d5db}
+.ms-note{margin:0;font-size:.85rem;color:#666;font-style:italic;min-height:0}
+.ms-fl{margin-top:14px;color:#777;text-decoration:none;font-size:.85rem;line-height:1.7}
+.ms-fl span{letter-spacing:2px;color:#0a0a0a;border-bottom:1px solid #999;white-space:nowrap}
+.ms-btn:focus-visible,.ms-quiet:focus-visible,.ms-fl:focus-visible{outline:2px dashed #000;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#mailScene *{animation:none!important;transition:none!important}}
+</style>
+
 <div id="blackout" style="
   position:fixed;
   inset:0;
@@ -1357,6 +1444,38 @@ async function wireSaveLetter(linkId, imgId, noteId){
     try{ gtag("event", "save_letter"); }catch(e){}
   };
 }
+/* After sealing: the letter folds, is pressed shut, and drops into the mailbox. */
+function playMailbox(){
+  const sc = document.getElementById("mailScene"), cap = document.getElementById("msCaption");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  sc.hidden = false; sc.className = "";
+  const step = (cls, text) => { sc.className = cls; cap.textContent = text; };
+  const finish = () => {
+    if (privateCode) { openPrivateSheet(); return; }
+    sc.className = "end"; cap.textContent = ""; cap.hidden = true;
+    const f = sealedFeeling, name = (sealedTo || "").trim();
+    document.getElementById("msSub").textContent = name && name !== "John Doe"
+      ? `If ${name} ever searches for their name, it will be waiting.`
+      : "It rests there now, with no return address.";
+    const read = document.getElementById("msRead");
+    read.href = "/?read=" + (f || "any");
+    read.textContent = f ? "Read one like it" : "Read a letter from tonight";
+    document.getElementById("msSupport").hidden = !heavyLetter;
+    document.getElementById("msShare").hidden = heavyLetter;
+    wireSaveLetter("msSave", "msLetterImg", "msNote");
+    document.getElementById("msEnd").hidden = false;
+    document.getElementById("msTitle").focus({ preventScroll: true });
+  };
+  if (reduce) { step("s2", ""); setTimeout(finish, 400); return; }
+  step("s1", "Folding it in three…");
+  setTimeout(() => step("s2", privateCode ? "Sealed. Only your link can open it." : "Pressed shut. No name on the back."), 1700);
+  setTimeout(() => { if (privateCode) { finish(); return; } step("s3", "Into the mailbox."); }, privateCode ? 3600 : 3500);
+  if (!privateCode) setTimeout(finish, 5600);
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#msShare")) openShareSheet();
+  if (e.target.closest("#msLeave")) window.location.replace("about:blank");
+});
 async function openPrivateSheet(){
   const sheet = document.getElementById("privateSheet"), link = location.origin + "/l.html#" + privateCode;
   const input = document.getElementById("privLink"); input.value = link;
@@ -1431,11 +1550,7 @@ document.getElementById("sealLetter").addEventListener("click", async function (
   button.style.opacity = "0.4";
   button.style.cursor = "default";
 
-  setTimeout(() => {
-    overlay.style.display = "flex";
-    requestAnimationFrame(() => overlay.style.opacity = "1");
-    typeSequence();
-  }, 2000);
+  setTimeout(() => playMailbox(), 900);
 });
 
 function typeText(el, text, speed, done) {
