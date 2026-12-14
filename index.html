@@ -450,6 +450,23 @@ textarea{
     <button type="button" class="feel" data-f="goodbye" aria-pressed="false">Goodbye</button>
   </div>
   <div style="font-size:.75rem;color:#666;margin-top:8px;font-style:italic;">This helps someone carrying the same thing find your letter. The name you wrote to stays hidden on the shelves.</div>
+  <label id="whereLabel">Where should it go?</label>
+  <div class="feelPick" id="wherePick" role="group" aria-labelledby="whereLabel">
+    <button type="button" class="feel" data-w="mailbox" aria-pressed="true">Leave it in the mailbox</button>
+    <button type="button" class="feel" data-w="private" aria-pressed="false">Send it to them, privately</button>
+  </div>
+  <div id="privateOpts" hidden>
+    <div style="font-size:.85rem;color:#555;margin-top:10px;font-style:italic;line-height:1.6;">It never goes in the mailbox or on a shelf. You get a private link to send them, and only someone with the link can open it. They’ll never see who wrote it.</div>
+    <div class="feelPick" id="modePick" role="group" aria-label="How the letter opens" style="margin-top:12px">
+      <button type="button" class="feel" data-m="once" aria-pressed="false">Read once, then gone</button>
+      <button type="button" class="feel" data-m="keep" aria-pressed="true">Keep it open</button>
+      <button type="button" class="feel" data-m="date" aria-pressed="false">Open on a date</button>
+    </div>
+    <div id="dateRow" hidden>
+      <label for="openDate">It opens on</label>
+      <input type="date" id="openDate">
+    </div>
+  </div>
   <div class="signature">— unsigned</div>
 
 <button class="seal" id="sealLetter">Seal Letter</button>
@@ -512,13 +529,23 @@ async function submitLetter(){
 
   warning.style.display = "none";
 
-  const { error } = await supabaseClient
-    .from("letters")
-    .insert({
-      recipient: name,
-      content: text,
-      feeling: chosenFeeling
-    });
+  if(whereChoice === "private" && openMode === "date" && !document.getElementById("openDate").value){
+    warning.textContent = "Pick the day the letter should open.";
+    warning.style.display = "block";
+    return false;
+  }
+  sealedTo = firstName.value.trim(); sealedText = text; privateCode = "";
+  let error = null;
+  if(whereChoice === "private"){
+    const r = await supabaseClient.rpc("create_private_letter", {
+      p_recipient: name, p_content: text, p_feeling: chosenFeeling, p_mode: openMode,
+      p_open_after: openMode === "date" ? document.getElementById("openDate").value : null });
+    error = r.error;
+    if(!error) privateCode = String(r.data || "");
+  } else {
+    const r = await supabaseClient.from("letters").insert({ recipient: name, content: text, feeling: chosenFeeling });
+    error = r.error;
+  }
 
   if(error){
     console.error("supabaseClient insert failed:", error.message);
@@ -531,6 +558,7 @@ async function submitLetter(){
       m.includes("too_many_letters") ? "You have sealed many letters tonight. Rest a while, then come back." :
       m.includes("letter_too_long") ? "This letter is too long to seal. Try to say it in fewer words." :
       m.includes("empty_letter") ? "An empty letter cannot be released." :
+      m.includes("bad_open_date") ? "Pick a day between tomorrow and two years from now." :
       "The letter could not be sealed just now. Please try again.";
     warning.style.display = "block";
     return false;
@@ -822,6 +850,23 @@ loadShelfCounts();
 
 /* Writer picks a feeling (optional); tap again to clear. */
 let chosenFeeling = null;
+let whereChoice = "mailbox", openMode = "keep", privateCode = "", sealedTo = "", sealedText = "";
+document.querySelectorAll("#wherePick .feel").forEach(b => b.addEventListener("click", () => {
+  whereChoice = b.dataset.w;
+  document.querySelectorAll("#wherePick .feel").forEach(x => x.setAttribute("aria-pressed", x.dataset.w === whereChoice ? "true" : "false"));
+  document.getElementById("privateOpts").hidden = whereChoice !== "private";
+  document.getElementById("sealLetter").textContent = whereChoice === "private" ? "Seal and get the link" : "Seal Letter";
+}));
+document.querySelectorAll("#modePick .feel").forEach(b => b.addEventListener("click", () => {
+  openMode = b.dataset.m;
+  document.querySelectorAll("#modePick .feel").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === openMode ? "true" : "false"));
+  document.getElementById("dateRow").hidden = openMode !== "date";
+}));
+(function(){
+  const d = document.getElementById("openDate"); if(!d) return;
+  const iso = n => { const t = new Date(Date.now() + n * 864e5); return t.toISOString().slice(0, 10); };
+  d.min = iso(1); d.max = iso(729);
+})();
 document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("click", () => {
   chosenFeeling = chosenFeeling === b.dataset.f ? null : b.dataset.f;
   document.querySelectorAll("#feelPick .feel").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === chosenFeeling ? "true" : "false"));
@@ -1072,7 +1117,38 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
       <a id="shareSave" download="unsaid-letter.png" href="#" style="display:inline-flex;align-items:center;border:1px solid #737373;color:#f0f0f0;text-decoration:none;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px;min-height:20px">Save image</a>
       <button type="button" id="shareClose" style="border:none;background:none;color:#bdbdbd;font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 14px;min-height:46px;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Close</button>
     </div>
+    <div style="border-top:1px solid #333;padding-top:16px;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <a id="saveLetter" download="my-unsaid-letter.png" href="#" style="display:inline-flex;align-items:center;border:1px solid #737373;color:#f0f0f0;text-decoration:none;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px">Save my letter</a>
+      <p style="margin:0;font-size:.8rem;color:#9a9a9a;line-height:1.6">A picture of the letter itself, with your words. It’s just for you, so keep it somewhere private.</p>
+    </div>
     <p id="shareNote" aria-live="polite" style="margin:0;font-size:.8rem;color:#9a9a9a;line-height:1.6;max-width:320px">The card never shows your words or the name you wrote to. If the buttons don’t work here, press and hold the image to save it.</p>
+  </div>
+</div>
+
+<div id="privateSheet" role="dialog" aria-modal="true" aria-labelledby="privTitle" hidden style="
+  position:fixed;inset:0;z-index:10001;background:#000;color:#f0f0f0;
+  font-family:Georgia,'Times New Roman',serif;overflow:auto;
+">
+  <div style="min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 20px;text-align:center">
+    <p id="privTitle" style="margin:0;font-size:1.2rem;line-height:1.6">Your letter is sealed.<br>This link is the only way to open it.</p>
+    <div style="display:flex;gap:8px;width:min(100%,380px)">
+      <input id="privLink" readonly aria-label="Private link to your letter" style="flex:1;min-width:0;background:#111;border:1px solid #555;color:#f0f0f0;padding:12px;font:inherit;font-size:.9rem">
+      <button type="button" id="privCopy" style="border:1px solid #f0f0f0;background:#f0f0f0;color:#0a0a0a;font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:0 16px;min-height:46px;cursor:pointer">Copy</button>
+    </div>
+    <p id="privMode" style="margin:0;color:#bdbdbd;font-size:.92rem;line-height:1.7;max-width:340px"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button type="button" id="privShare" style="border:1px solid #f0f0f0;background:transparent;color:#f0f0f0;font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px;min-height:46px;cursor:pointer">Send the link</button>
+      <a id="privSaveLetter" download="my-unsaid-letter.png" href="#" style="display:inline-flex;align-items:center;border:1px solid #737373;color:#f0f0f0;text-decoration:none;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px">Save my letter</a>
+    </div>
+    <img id="privImg" hidden alt="Your letter" style="max-width:min(78vw,300px);max-height:50vh;background:#fff">
+    <p id="privNote" aria-live="polite" style="margin:0;color:#e5e5e5;font-size:.9rem;line-height:1.7;max-width:340px">Keep this link somewhere safe. Once you leave this page, we can’t show it to you again.</p>
+    <div id="privSupport" hidden style="color:#d4d4d4;font-size:.85rem;line-height:1.8;max-width:360px;border-top:1px solid #333;padding-top:14px">
+      If you are carrying something heavy right now, you don’t have to carry it alone.<br>
+      Philippines · NCMH Crisis Hotline · 24/7, free:
+      <a href="tel:1553" style="color:#f0f0f0">1553</a> · <a href="tel:+639190571553" style="color:#f0f0f0">0919-057-1553</a> · <a href="tel:+639178998727" style="color:#f0f0f0">0917-899-8727</a><br>
+      Anywhere else: <a href="https://findahelpline.com" target="_blank" rel="noopener" style="color:#d4d4d4">findahelpline.com</a>
+    </div>
+    <a href="/" style="color:#9a9a9a;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:12px">Done</a>
   </div>
 </div>
 
@@ -1230,6 +1306,78 @@ function drawShareCard(feeling){
   spaced("LETTERUNSAID.COM", 1730, 34, 9, "#555555");
   return new Promise(res => c.toBlob(b => res(b), "image/png"));
 }
+/* "Save my letter": a picture of the writer's own letter, for them to keep. */
+function drawLetterImage(to, text){
+  const W = 1080, pad = 120, serif = '"Times New Roman", Times, Georgia, serif', ink = "#0a0a0a";
+  const m = document.createElement("canvas").getContext("2d");
+  let size = 42, lh = 72;
+  const wrap = () => {
+    m.font = `${size}px ${serif}`;
+    const out = [];
+    String(text).split("\n").forEach(par => {
+      const words = par.split(/\s+/).filter(Boolean);
+      if (!words.length) { out.push(""); return; }
+      let line = "";
+      words.forEach(w => {
+        const t = line ? line + " " + w : w;
+        if (m.measureText(t).width > W - pad * 2 && line) { out.push(line); line = w; } else line = t;
+      });
+      out.push(line);
+    });
+    return out;
+  };
+  let lines = wrap();
+  if (lines.length > 160) { size = 32; lh = 54; lines = wrap(); }
+  const top = 250, H = Math.max(1350, top + lines.length * lh + 330);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = ink; x.lineWidth = 3; x.strokeRect(50, 50, W - 100, H - 100);
+  x.fillStyle = "#666666"; x.font = `28px ${serif}`;
+  const when = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  const head = (to && to !== "John Doe" ? "To " + to + " · " : "") + "Sealed on Unsaid · " + when;
+  x.fillText(head.toUpperCase().slice(0, 70), pad, 170);
+  x.fillStyle = ink;
+  x.font = `${size}px ${serif}`;
+  lines.forEach((ln, i) => x.fillText(ln, pad, top + 40 + i * lh));
+  x.font = `italic 38px ${serif}`; x.fillStyle = "#666666";
+  x.fillText("— unsigned", pad, top + 40 + lines.length * lh + 80);
+  x.font = `30px ${serif}`; x.fillStyle = "#555555"; x.textAlign = "center";
+  x.fillText("U  N  S  A  I  D", W / 2, H - 110);
+  return new Promise(res => c.toBlob(b => res(b), "image/png"));
+}
+async function wireSaveLetter(linkId, imgId, noteId){
+  const blob = await drawLetterImage(sealedTo, sealedText);
+  if (!blob) return;
+  const url = URL.createObjectURL(blob), a = document.getElementById(linkId);
+  a.href = url;
+  a.onclick = () => {
+    const img = document.getElementById(imgId); if (img) { img.src = url; img.hidden = false; img.alt = "Your letter"; }
+    const n = document.getElementById(noteId); if (n) n.textContent = "Saving your letter. If nothing downloads here, press and hold the picture to save it.";
+    try{ gtag("event", "save_letter"); }catch(e){}
+  };
+}
+async function openPrivateSheet(){
+  const sheet = document.getElementById("privateSheet"), link = location.origin + "/l.html#" + privateCode;
+  const input = document.getElementById("privLink"); input.value = link;
+  const d = document.getElementById("openDate").value;
+  const nice = d ? new Date(d + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : "";
+  document.getElementById("privMode").textContent =
+    openMode === "once" ? "They can read it once. It disappears an hour after they first open it." :
+    openMode === "date" ? `It stays sealed until ${nice}, then it opens.` :
+    "It stays open. They can come back to it whenever they need.";
+  document.getElementById("privSupport").hidden = !heavyLetter;
+  document.getElementById("privCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(link); document.getElementById("privCopy").textContent = "Copied"; }
+    catch (e) { input.select(); document.getElementById("privNote").textContent = "Copying isn’t allowed here. The link is selected: copy it by hand, and keep it somewhere safe."; }
+  };
+  const share = document.getElementById("privShare");
+  share.hidden = !navigator.share;
+  share.onclick = async () => { try { await navigator.share({ title: "A letter for you", text: "Someone left you a letter on Unsaid.", url: link }); } catch (e) {} };
+  wireSaveLetter("privSaveLetter", "privImg", "privNote");
+  sheet.hidden = false;
+  input.focus({ preventScroll: true }); input.select();
+}
 async function openShareSheet(){
   const sheet = document.getElementById("shareSheet"), img = document.getElementById("shareImg"),
         save = document.getElementById("shareSave"), now = document.getElementById("shareNow"), note = document.getElementById("shareNote");
@@ -1245,6 +1393,7 @@ async function openShareSheet(){
     catch (e) { if (e && e.name !== "AbortError") note.textContent = "Sharing didn’t open here. Press and hold the image to save it, or use Save image."; }
   };
   save.onclick = () => { try{ gtag("event", "share_card", { method: "save" }); }catch(e){} };
+  wireSaveLetter("saveLetter", "shareImg", "shareNote");
   sheet.hidden = false;
   (canFiles ? now : save).focus({ preventScroll: true });
 }
@@ -1357,6 +1506,11 @@ function typeSequence() {
               // a quiet way onward: Fewer Lines, for anyone who wants to stay a little longer
               setTimeout(() => {
                 blackout.style.pointerEvents = "auto";
+                if (privateCode) {
+                  ["flAfter", "shelfAfter", "shareAfter"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+                  openPrivateSheet();
+                  return;
+                }
                 if (heavyLetter) {
                   const sup = document.getElementById("supportNote");
                   const fl = document.getElementById("flAfter");
@@ -1381,7 +1535,7 @@ function typeSequence() {
             // A tap on the Fewer Lines invite cancels it, so the page can never
             // wipe itself to a blank tab while Fewer Lines is still loading.
             // ...except after a heavy letter: the support numbers stay on screen.
-            const ejectTimer = heavyLetter ? null : setTimeout(() => {
+            const ejectTimer = (heavyLetter || privateCode) ? null : setTimeout(() => {
               window.location.replace("about:blank");
             }, 12000);
             ["flAfter", "shelfAfter", "shareAfter"].forEach(id => {

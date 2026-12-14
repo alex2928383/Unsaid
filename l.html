@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>A letter for you · Unsaid</title>
+<link rel="icon" href="/favicon.png">
+<style>
+:root{--ink:#0a0a0a;--muted:#666;--line:#d1d5db}
+*{box-sizing:border-box}
+body{margin:0;padding:60px 20px 90px;background:#fff;color:var(--ink);font-family:"Times New Roman",Times,serif}
+.brand{text-align:center;font-size:2.4rem;font-weight:400;letter-spacing:8px;margin:0 0 8px}
+.sub{text-align:center;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 50px}
+.sheet{max-width:720px;margin:0 auto;padding:60px 64px 54px;border:1px solid var(--ink);box-shadow:0 0 0 1px #000,0 20px 40px rgba(0,0,0,.12);line-height:2;font-size:1.05rem}
+.tag{font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:26px;line-height:1.6}
+.body{white-space:pre-line}
+.sig{margin-top:40px;font-style:italic;color:var(--muted)}
+.note{max-width:720px;margin:26px auto 0;text-align:center;font-style:italic;color:#444;line-height:1.7}
+.quiet{background:none;border:none;font:inherit;color:var(--muted);cursor:pointer;min-height:44px;padding:8px 4px;letter-spacing:1px;text-transform:uppercase;font-size:.72rem;text-decoration:underline;text-underline-offset:3px}
+.quiet:hover{color:var(--ink)}
+.row{margin-top:24px;text-align:right;font-size:.85rem;color:var(--muted)}
+.support{max-width:720px;margin:30px auto 0;padding:20px 22px;border:1px dashed #999;text-align:center;line-height:1.8;font-size:.95rem}
+.support a{color:var(--ink)}
+.onward{display:block;width:max-content;max-width:100%;margin:46px auto 0;padding:14px 26px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:.75rem;letter-spacing:2px;text-transform:uppercase}
+.onward:hover{background:#000;color:#fff}
+.quiet:focus-visible,.onward:focus-visible{outline:2px dashed #000;outline-offset:3px}
+@media(max-width:700px){.sheet{padding:40px 26px}}
+</style>
+</head>
+<body>
+<h1 class="brand">UNSAID</h1>
+<p class="sub">A letter left for you</p>
+<main id="view" aria-live="polite"><p class="note">Opening the letter…</p></main>
+<a class="onward" href="/?utm_source=private_letter">Write a letter of your own</a>
+
+<script>
+(function(){
+  const API = "https://bwmvraswkesolsaybokv.supabase.co/rest/v1/rpc/";
+  const KEY = "sb_publishable_8ROrfyQn3NkpS9Fqvvx80A_QYWVtuCS";
+  const view = document.getElementById("view");
+  const code = decodeURIComponent((location.hash || "").slice(1)).trim().toLowerCase();
+  const HEAVY = /\b(kill(ing)? my ?self|end(ing)? my (own )?life|end it all|suicid(e|al)|(want|wanna|wish) (to )?die|don'?t want to (live|be alive|exist)|self[- ]?harm|(cut|cutting|hurt|hurting) my ?self|not (be|being) here anymore|magpakamatay|nagpakamatay|papatayin (ko )?(ang )?sarili|patayin (ang |ko )?(ang )?sarili|ayoko(ng)? (na(ng)? )?mabuhay|ayaw ko na(ng)? mabuhay|gusto ko na(ng)? mamatay|sana mamatay na ako)\b/i;
+  const call = async (fn, body) => {
+    const r = await fetch(API + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((j && j.message) || "failed");
+    return j;
+  };
+  const say = (text) => { view.innerHTML = ""; const p = document.createElement("p"); p.className = "note"; p.textContent = text; view.appendChild(p); };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const day = d => new Date(d).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+
+  if (!/^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/.test(code)) { say("This link doesn’t open a letter. Check that it was copied in full."); return; }
+  // Take the code out of the address bar, so it isn't left on a shared screen.
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+
+  call("open_private_letter", { p_code: code }).then(o => {
+    if (!o || o.status === "not_found") { say("This letter isn’t here. The link may be wrong, or the letter may have been taken down."); return; }
+    if (o.status === "gone") { say("This letter was meant to be read once, and it has already been opened. It’s gone now."); return; }
+    if (o.status === "not_yet") { say(`This letter is sealed until ${day(o.open_after + "T12:00:00")}. Come back then.`); return; }
+    view.innerHTML = "";
+    const sheet = el("article", "sheet");
+    const to = o.recipient && o.recipient !== "John Doe" ? `To ${o.recipient} · ` : "";
+    sheet.appendChild(el("div", "tag", to + "sealed " + day(o.created_at)));
+    sheet.appendChild(el("div", "body", o.content));
+    sheet.appendChild(el("div", "sig", "— unsigned"));
+    const row = el("div", "row");
+    const rep = el("button", "quiet", "Report"); rep.type = "button";
+    rep.onclick = () => {
+      row.textContent = "";
+      row.appendChild(document.createTextNode("Report this letter as harmful? "));
+      const yes = el("button", "quiet", "Yes, report"); yes.type = "button";
+      const no = el("button", "quiet", "Cancel"); no.type = "button";
+      no.onclick = () => { row.textContent = ""; row.appendChild(rep); };
+      yes.onclick = async () => {
+        yes.disabled = no.disabled = true;
+        try { await call("report_letter", { p_id: o.id, p_reason: "private link" }); row.textContent = "Thank you. This letter will be looked at."; }
+        catch (e) { row.textContent = "The report could not be sent just now. Please try again."; }
+      };
+      row.appendChild(yes); row.appendChild(no);
+    };
+    row.appendChild(rep);
+    sheet.appendChild(row);
+    view.appendChild(sheet);
+    if (o.mode === "once") view.appendChild(el("p", "note", `This letter is meant to be read once. It will be gone after ${new Date(o.gone_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}.`));
+    else view.appendChild(el("p", "note", "Someone wanted you to have this, even if they couldn’t say it out loud."));
+    if (HEAVY.test(o.content || "")) {
+      const s = el("div", "support");
+      s.innerHTML = 'If this letter is heavy to carry, you don’t have to carry it alone.<br>Philippines · NCMH Crisis Hotline · 24/7, free: <a href="tel:1553">1553</a> · <a href="tel:+639190571553">0919-057-1553</a> · <a href="tel:+639178998727">0917-899-8727</a><br>Anywhere else: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>';
+      view.appendChild(s);
+    }
+  }).catch(e => {
+    say(String(e.message).includes("too_many_opens") ? "You’ve opened many letters in a short time. Please wait a little, then try again." : "The letter couldn’t be opened just now. Please try again in a moment.");
+  });
+})();
+</script>
+</body>
+</html>
