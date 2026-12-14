@@ -302,6 +302,8 @@ textarea{
 .letter.opening{animation:unfold .45s ease}
 @keyframes unfold{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.letter.opening{animation:none}.envelope:hover{transform:none}}
+.readerAd{margin:46px auto 0;max-width:760px;padding-top:18px;border-top:1px solid var(--line);min-height:60px}
+.adLabel{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:#888;text-align:center;margin-bottom:8px}
 .feelPick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .feel{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
 .feel[aria-pressed="true"]{border-color:#000;background:#000;color:#fff}
@@ -831,8 +833,32 @@ async function nextLetter(first){
   next.onclick = () => nextLetter(false);
   acts.appendChild(next);
   reader.appendChild(acts); reader.appendChild(felt);
+  const ad = readerAd(); if (ad) reader.appendChild(ad);
   if(first) reader.scrollIntoView({ behavior: "smooth", block: "start" });
   else card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+/* A quiet ad inside the shelf reader: after the 3rd letter read, then every 4th. Never on the owner's devices. */
+function isOwner(){ try { return localStorage.getItem("unsaid_owner") === "1"; } catch(e) { return false; } }
+function readerAd(){
+  const n = seenOnShelf.length;
+  if (isOwner() || n < 3 || (n - 3) % 4 !== 0) return null;
+  const box = document.createElement("div"); box.className = "readerAd";
+  const label = document.createElement("div"); label.className = "adLabel"; label.textContent = "Advertisement";
+  const ins = document.createElement("ins");
+  ins.className = "adsbygoogle"; ins.style.display = "block";
+  ins.setAttribute("data-ad-client", "ca-pub-5981336162783121");
+  ins.setAttribute("data-ad-slot", "4174450584");
+  ins.setAttribute("data-ad-format", "auto");
+  ins.setAttribute("data-full-width-responsive", "true");
+  box.appendChild(label); box.appendChild(ins);
+  const push = () => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) {} };
+  if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+    const sc = document.createElement("script");
+    sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5981336162783121";
+    sc.async = true; sc.crossOrigin = "anonymous"; sc.onload = push;
+    document.body.appendChild(sc);
+  } else setTimeout(push, 0);
+  return box;
 }
 document.querySelectorAll(".shelf").forEach(b => b.addEventListener("click", () => openShelf(b.dataset.f)));
 document.getElementById("searchFirst").addEventListener("keydown", e => { if(e.key === "Enter") searchLetters(); });
@@ -1688,6 +1714,7 @@ function typeSequence() {
 
   function loadAdSense(){
     if(adsLoaded) return;
+    try { if (localStorage.getItem("unsaid_owner") === "1") return; } catch(e) {}
     adsLoaded = true;
 
     const script = document.createElement("script");
