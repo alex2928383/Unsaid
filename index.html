@@ -250,6 +250,22 @@ textarea{
   text-transform:uppercase;
 }
 
+.reportRow{
+  margin-top:26px;
+  text-align:right;
+  font-size:.72rem;
+  letter-spacing:1px;
+  color:var(--muted);
+  line-height:1.6;
+}
+.reportRow.reportDone{font-style:italic;letter-spacing:.3px;font-size:.85rem}
+.reportBtn{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  min-height:44px;padding:8px 6px;font:inherit;letter-spacing:1px;text-transform:uppercase;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.reportBtn:hover{color:var(--ink)}
+.reportBtn:focus-visible{outline:1px dashed #000;outline-offset:2px}
 .empty{
   margin-top:40px;
   font-style:italic;
@@ -425,6 +441,9 @@ async function submitLetter(){
     const m = String(error.message || "");
     warning.textContent =
       m.includes("duplicate_letter") ? "This letter has already been sealed." :
+      m.includes("contact_info") ? "Letters can’t include phone numbers, email addresses or social media handles. Please take them out, to keep everyone safe." :
+      m.includes("link_in_letter") ? "Letters can’t include links. Please take the link out." :
+      m.includes("hateful_words") ? "Unsaid is a gentle place, and this letter includes a slur. Please say it another way." :
       m.includes("too_many_letters") ? "You have sealed many letters tonight. Rest a while, then come back." :
       m.includes("letter_too_long") ? "This letter is too long to seal. Try to say it in fewer words." :
       m.includes("empty_letter") ? "An empty letter cannot be released." :
@@ -435,6 +454,34 @@ async function submitLetter(){
 
   letterText.value = "";
   return true;
+}
+
+/* A quiet way to flag a letter that hurts someone. Three reports hide it until it is reviewed. */
+function reportRow(id){
+  const row = document.createElement("div");
+  row.className = "reportRow";
+  const ask = document.createElement("button");
+  ask.type = "button"; ask.className = "reportBtn"; ask.textContent = "Report";
+  ask.setAttribute("aria-label", "Report this letter");
+  ask.onclick = () => {
+    row.textContent = "";
+    const q = document.createElement("span"); q.className = "reportQ";
+    q.textContent = "Report this letter as harmful? ";
+    const yes = document.createElement("button"); yes.type = "button"; yes.className = "reportBtn"; yes.textContent = "Yes, report";
+    const no = document.createElement("button"); no.type = "button"; no.className = "reportBtn"; no.textContent = "Cancel";
+    no.onclick = () => { row.replaceWith(reportRow(id)); };
+    yes.onclick = async () => {
+      yes.disabled = true; no.disabled = true;
+      const { error } = await supabaseClient.rpc("report_letter", { p_id: id, p_reason: null });
+      row.textContent = error
+        ? (String(error.message || "").includes("too_many_reports") ? "You have sent many reports tonight. Thank you; please rest a while." : "The report could not be sent just now. Please try again.")
+        : "Thank you. This letter will be looked at.";
+      row.classList.add("reportDone");
+    };
+    row.appendChild(q); row.appendChild(yes); row.appendChild(no);
+  };
+  row.appendChild(ask);
+  return row;
 }
 
 async function searchLetters(){
@@ -478,6 +525,7 @@ const q = input.value.trim();
 
     letter.appendChild(nameTag);
     letter.appendChild(body);
+    if (l.id) letter.appendChild(reportRow(l.id));
     box.appendChild(letter);
   });
 }
@@ -683,6 +731,26 @@ const q = input.value.trim();
     when the words won’t come, there’s a quieter game<br>
     <span style="letter-spacing:3px;color:#e5e5e5;border-bottom:1px solid #555;padding-bottom:2px;">FEWER LINES &rarr;</span>
   </a>
+  <div id="supportNote" role="note" style="
+    display:none;
+    position:absolute;
+    left:50%;
+    bottom:12%;
+    transform:translateX(-50%);
+    width:min(88vw,440px);
+    color:#d4d4d4;
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:.9rem;
+    line-height:1.8;
+    text-align:center;
+    opacity:0;
+    transition:opacity 1.6s ease;
+  ">
+    If you are carrying something heavy right now,<br>you don’t have to carry it alone.<br>
+    <span style="display:block;margin-top:14px;color:#9a9a9a;font-size:.75rem;letter-spacing:2px;text-transform:uppercase">Philippines · NCMH Crisis Hotline · 24/7, free</span>
+    <a href="tel:1553" style="color:#f0f0f0">1553</a> &nbsp;·&nbsp; <a href="tel:+639190571553" style="color:#f0f0f0">0919-057-1553</a> &nbsp;·&nbsp; <a href="tel:+639178998727" style="color:#f0f0f0">0917-899-8727</a>
+    <span style="display:block;margin-top:12px;color:#9a9a9a;font-size:.8rem">Anywhere else: <a href="https://findahelpline.com" target="_blank" rel="noopener" style="color:#d4d4d4">findahelpline.com</a></span>
+  </div>
 </div>
 
 <style>
@@ -707,7 +775,14 @@ const q = input.value.trim();
 </style>
 
 <script>
+/* Words that suggest someone may be thinking of ending their life or hurting themselves (English and Tagalog).
+   When a sealed letter carries them, the closing screen offers the crisis hotlines instead of the game,
+   and stays open instead of fading to a blank page. */
+const HEAVY = /\b(kill(ing)? my ?self|end(ing)? my (own )?life|end it all|suicid(e|al)|(want|wanna|wish) (to )?die|don'?t want to (live|be alive|exist)|self[- ]?harm|(cut|cutting|hurt|hurting) my ?self|not (be|being) here anymore|magpakamatay|nagpakamatay|papatayin (ko )?(ang )?sarili|patayin (ang |ko )?(ang )?sarili|ayoko(ng)? (na(ng)? )?mabuhay|ayaw ko na(ng)? mabuhay|gusto ko na(ng)? mamatay|sana mamatay na ako)\b/i;
+let heavyLetter = false;
+
 document.getElementById("sealLetter").addEventListener("click", async function () {
+  heavyLetter = HEAVY.test(document.getElementById("letterText").value || "");
   const allowed = await submitLetter();
   if(!allowed) return;
 
@@ -803,6 +878,13 @@ function typeSequence() {
               // a quiet way onward: Fewer Lines, for anyone who wants to stay a little longer
               setTimeout(() => {
                 blackout.style.pointerEvents = "auto";
+                if (heavyLetter) {
+                  const sup = document.getElementById("supportNote");
+                  const fl = document.getElementById("flAfter");
+                  if (fl) fl.style.display = "none";
+                  if (sup) { sup.style.display = "block"; requestAnimationFrame(() => sup.style.opacity = "1"); }
+                  return;
+                }
                 const fl = document.getElementById("flAfter");
                 if (fl) fl.style.opacity = "1";
               }, 1700);
@@ -811,7 +893,8 @@ function typeSequence() {
             // EJECT (later than before, so the invite can be read).
             // A tap on the Fewer Lines invite cancels it, so the page can never
             // wipe itself to a blank tab while Fewer Lines is still loading.
-            const ejectTimer = setTimeout(() => {
+            // ...except after a heavy letter: the support numbers stay on screen.
+            const ejectTimer = heavyLetter ? null : setTimeout(() => {
               window.location.replace("about:blank");
             }, 12000);
             const flLink = document.getElementById("flAfter");
