@@ -306,26 +306,16 @@ textarea{
 .feel{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
 .feel[aria-pressed="true"]{border-color:#000;background:#000;color:#fff}
 @media(max-width:700px){.mailbox-section{padding:44px 22px}.letter{padding:34px 24px}}
-/* Top choice, Tagalog lines, no-match help, translate */
+/* Top choice and no-match help */
 .threshold{margin-bottom:30px}
 .ways{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 auto 80px}
 .ways a{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:170px;min-height:56px;padding:10px 22px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:.78rem;letter-spacing:2px;text-transform:uppercase}
 .ways a.primary{background:#000;color:#fff}
 .ways a:hover{background:#333;color:#fff}
-.ways a i,.tlsub{font-style:italic;letter-spacing:.3px;text-transform:none;font-size:.85rem;opacity:.75}
 .ways a:focus-visible{outline:2px dashed #000;outline-offset:3px}
-.mbTl{text-align:center;font-style:italic;color:#666;margin:-6px 0 12px;font-size:.95rem}
-.shelf i{font-size:.85rem;color:#555}
-.shelf:hover i,.shelf[aria-pressed="true"] i{color:#ddd}
 .noMatch{margin-top:22px;padding:26px 24px;border:1px dashed #999;text-align:center;line-height:1.7}
 .noMatch p{margin:0 0 14px}
 .noMatch .nextBtn{margin:0 0 16px}
-.trRow{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.trBtn{background:none;border:1px solid var(--line);font:inherit;font-size:.8rem;color:#333;cursor:pointer;padding:8px 14px;min-height:40px}
-.trBtn:hover{border-color:#000}
-.trBtn:focus-visible{outline:2px dashed #000;outline-offset:2px}
-.trNote{font-size:.8rem;color:#666;font-style:italic}
-.translated{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);white-space:pre-line;color:#333}
 .empty{
   margin-top:40px;
   font-style:italic;
@@ -416,8 +406,8 @@ textarea{
 <div class="subtitle">Letters left without return addresses</div>
 <div class="threshold">This is a quiet place to leave words you could not say.</div>
 <nav class="ways" aria-label="What would you like to do?">
-  <a class="primary" href="#write">Write a letter <i lang="tl">Sumulat ng liham</i></a>
-  <a href="#mailbox">Read letters <i lang="tl">Magbasa ng mga liham</i></a>
+  <a class="primary" href="#write">Write a letter</a>
+  <a href="#mailbox">Read letters</a>
 </nav>
 
 <div class="letter-sheet" id="write">
@@ -446,12 +436,12 @@ textarea{
 
   <label id="feelLabel">What is this letter about? <span style="text-transform:none">(optional)</span></label>
   <div class="feelPick" id="feelPick" role="group" aria-labelledby="feelLabel">
-    <button type="button" class="feel" data-f="missing" aria-pressed="false">Missing someone <span class="tlsub" lang="tl">· Pangungulila</span></button>
-    <button type="button" class="feel" data-f="love" aria-pressed="false">Love <span class="tlsub" lang="tl">· Pag-ibig</span></button>
-    <button type="button" class="feel" data-f="family" aria-pressed="false">Family <span class="tlsub" lang="tl">· Pamilya</span></button>
-    <button type="button" class="feel" data-f="thanks" aria-pressed="false">Thank you <span class="tlsub" lang="tl">· Salamat</span></button>
-    <button type="button" class="feel" data-f="sorry" aria-pressed="false">I’m sorry <span class="tlsub" lang="tl">· Patawad</span></button>
-    <button type="button" class="feel" data-f="goodbye" aria-pressed="false">Goodbye <span class="tlsub" lang="tl">· Paalam</span></button>
+    <button type="button" class="feel" data-f="missing" aria-pressed="false">Missing someone</button>
+    <button type="button" class="feel" data-f="love" aria-pressed="false">Love</button>
+    <button type="button" class="feel" data-f="family" aria-pressed="false">Family</button>
+    <button type="button" class="feel" data-f="thanks" aria-pressed="false">Thank you</button>
+    <button type="button" class="feel" data-f="sorry" aria-pressed="false">I’m sorry</button>
+    <button type="button" class="feel" data-f="goodbye" aria-pressed="false">Goodbye</button>
   </div>
   <div style="font-size:.75rem;color:#666;margin-top:8px;font-style:italic;">This helps someone carrying the same thing find your letter. The name you wrote to stays hidden on the shelves.</div>
   <div class="signature">— unsigned</div>
@@ -466,22 +456,21 @@ textarea{
   </div>
 
   <h3 class="mbIntro">What are you carrying tonight?</h3>
-  <p class="mbTl" lang="tl">Ano ang dala-dala mo ngayong gabi?</p>
   <p class="mbSub">Read letters by feeling, one at a time. Names stay hidden on the shelves.</p>
   <div class="shelves" id="shelves" role="group" aria-label="Shelves of letters">
-    <button type="button" class="shelf" data-f="missing" aria-pressed="false"><b>Missing someone</b><i lang="tl">Pangungulila</i><small data-n>Open shelf</small></button>
-    <button type="button" class="shelf" data-f="love" aria-pressed="false"><b>Love</b><i lang="tl">Pag-ibig</i><small data-n>Open shelf</small></button>
-    <button type="button" class="shelf" data-f="family" aria-pressed="false"><b>Family</b><i lang="tl">Pamilya</i><small data-n>Open shelf</small></button>
-    <button type="button" class="shelf" data-f="thanks" aria-pressed="false"><b>Thank you</b><i lang="tl">Salamat</i><small data-n>Open shelf</small></button>
-    <button type="button" class="shelf" data-f="sorry" aria-pressed="false"><b>I’m sorry</b><i lang="tl">Patawad</i><small data-n>Open shelf</small></button>
-    <button type="button" class="shelf" data-f="goodbye" aria-pressed="false"><b>Goodbye</b><i lang="tl">Paalam</i><small data-n>Open shelf</small></button>
-    <button type="button" class="shelf" data-f="" aria-pressed="false"><b>Anything</b><i lang="tl">Kahit ano</i><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="missing" aria-pressed="false"><b>Missing someone</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="love" aria-pressed="false"><b>Love</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="family" aria-pressed="false"><b>Family</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="thanks" aria-pressed="false"><b>Thank you</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="sorry" aria-pressed="false"><b>I’m sorry</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="goodbye" aria-pressed="false"><b>Goodbye</b><small data-n>Open shelf</small></button>
+    <button type="button" class="shelf" data-f="" aria-pressed="false"><b>Anything</b><small data-n>Open shelf</small></button>
   </div>
   <div id="reader" hidden aria-live="polite"></div>
 
   <div class="orName">Or find letters left for a name</div>
   <div class="search">
-    <label for="searchFirst">Search for a name <span class="tlsub" lang="tl">· Maghanap ng pangalan</span></label>
+    <label for="searchFirst">Search for a name</label>
     <input id="searchFirst" placeholder="Jane Doe" autocomplete="off">
     <button onclick="searchLetters()">Search</button>
   </div>
@@ -615,7 +604,7 @@ function noMatchHelp(name){
   const p1 = document.createElement("p");
   p1.textContent = `But someone left a letter about ${ABOUT[f]}. Maybe it’s the one you needed tonight.`;
   const read = document.createElement("button"); read.type = "button"; read.className = "nextBtn";
-  read.innerHTML = 'Read it <span class="tlsub" lang="tl">· Basahin</span>';
+  read.innerHTML = 'Read it';
   read.onclick = () => openShelf(f);
   const p2 = document.createElement("p"); p2.textContent = "Or write the letter you wish you’d found.";
   const write = document.createElement("button"); write.type = "button"; write.className = "quiet";
@@ -643,7 +632,7 @@ function feltButton(id, count, mine, lineEl){
   const b = document.createElement("button");
   b.type = "button"; b.className = "feltBtn";
   b.setAttribute("aria-pressed", mine ? "true" : "false");
-  b.innerHTML = HEART + '<span>I felt this</span> <span class="tlsub" lang="tl">· Ramdam ko</span>';
+  b.innerHTML = HEART + '<span>I felt this</span>';
   const say = (c, me) => {
     if(!lineEl) return;
     lineEl.textContent = !c ? "" : me ? (c === 1 ? "You felt this." : `You and ${c - 1} ${c - 1 === 1 ? "other" : "others"} felt this.`) : `${c} ${c === 1 ? "person" : "people"} felt this.`;
@@ -669,56 +658,7 @@ function letterCard(l, tag){
   body.textContent = l.content;
   letter.appendChild(nameTag);
   letter.appendChild(body);
-  const tr = translateRow(l.content, letter);
-  if(tr) letter.appendChild(tr);
   return letter;
-}
-/* Translate: offered when a letter isn't in the reader's language. The browser translates on the page
-   when it can (newer Chrome); otherwise the letter opens in Google Translate in a new tab. */
-const TL_WORDS = new Set("ang ng mga ko ako ikaw mo sa hindi sana kita mahal lang talaga siya po ito yung kung pero kasi naman rin ba nga natin namin ninyo kayo tayo sila niya akin iyo ngayon wala meron gusto alam ganun ganon diba sobra salamat patawad kahit lahat bakit paano sayo sakin nung noon".split(" "));
-function letterLang(t){
-  if(/[\u0400-\u04FF\u0590-\u06FF\u0900-\u0DFF\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(t)) return "other";
-  const words = String(t).toLowerCase().match(/[a-zñ']+/g) || [];
-  if(words.length < 3) return "en";
-  let hits = 0; words.forEach(x => { if(TL_WORDS.has(x)) hits++; });
-  return hits >= 2 && hits / words.length >= 0.12 ? "tl" : "en";
-}
-const READER_LANG = (() => {
-  const l = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
-  return /^(fil|tl)/.test(l) ? "tl" : l.split("-")[0] || "en";
-})();
-function translateRow(text, card){
-  const lang = letterLang(text);
-  if(!(lang === "other" || (lang === "tl" && READER_LANG !== "tl") || (lang === "en" && READER_LANG !== "en"))) return null;
-  const row = document.createElement("div"); row.className = "trRow";
-  const b = document.createElement("button"); b.type = "button"; b.className = "trBtn";
-  b.textContent = READER_LANG === "tl" ? "Isalin sa Tagalog" : "Translate · Isalin";
-  const note = document.createElement("span"); note.className = "trNote";
-  let shown = null;
-  b.onclick = async () => {
-    if(shown){ const hide = !shown.hidden; shown.hidden = hide; b.textContent = hide ? "Show translation" : "Hide translation"; return; }
-    b.disabled = true; note.textContent = "One moment…";
-    const src = lang === "other" ? null : lang;
-    try{
-      if(src && "Translator" in self){
-        const a = await self.Translator.availability({ sourceLanguage: src, targetLanguage: READER_LANG });
-        if(a && a !== "unavailable"){
-          const t = await self.Translator.create({ sourceLanguage: src, targetLanguage: READER_LANG });
-          const out = await t.translate(text);
-          shown = document.createElement("div"); shown.className = "translated"; shown.textContent = out;
-          row.after(shown);
-          note.textContent = "Translated by your browser. It may miss what the writer meant.";
-          b.textContent = "Hide translation"; b.disabled = false;
-          return;
-        }
-      }
-    }catch(e){}
-    window.open(`https://translate.google.com/?sl=auto&tl=${encodeURIComponent(READER_LANG)}&text=${encodeURIComponent(String(text).slice(0, 4000))}&op=translate`, "_blank", "noopener");
-    note.textContent = "Opened in Google Translate, in a new tab.";
-    b.disabled = false;
-  };
-  row.appendChild(b); row.appendChild(note);
-  return row;
 }
 function envelopeFor(l){
 
@@ -746,7 +686,7 @@ function envelopeFor(l){
 }
 
 /* Shelves: one letter at a time, at random, from a feeling. The name it was written to is never shown here. */
-const FEEL_NAME = { missing:"Missing someone · Pangungulila", love:"Love · Pag-ibig", family:"Family · Pamilya", thanks:"Thank you · Salamat", sorry:"I’m sorry · Patawad", goodbye:"Goodbye · Paalam", "":"Anything · Kahit ano" };
+const FEEL_NAME = { missing:"Missing someone", love:"Love", family:"Family", thanks:"Thank you", sorry:"I’m sorry", goodbye:"Goodbye", "":"Anything" };
 const ABOUT = { missing:"missing someone", love:"love", family:"family", thanks:"being grateful", sorry:"being sorry", goodbye:"saying goodbye" };
 let shelfNow = null, seenOnShelf = [];
 async function loadShelfCounts(){
@@ -804,7 +744,7 @@ async function nextLetter(first){
   const felt = document.createElement("div"); felt.className = "feltLine";
   acts.appendChild(feltButton(l.id, l.felt, l.felt_by_me, felt));
   const next = document.createElement("button"); next.type = "button"; next.className = "nextBtn";
-  next.innerHTML = l.left_on_shelf > 0 ? 'Next letter <span class="tlsub" lang="tl">· Susunod</span> →' : "That was the last one";
+  next.innerHTML = l.left_on_shelf > 0 ? 'Next letter →' : "That was the last one";
   next.onclick = () => nextLetter(false);
   acts.appendChild(next);
   reader.appendChild(acts); reader.appendChild(felt);
