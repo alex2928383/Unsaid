@@ -761,6 +761,33 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
 .uhp{position:absolute!important;left:-10000px!important;width:1px;height:1px;opacity:0}
 </style>
 <script>
+/* One phone nudge to the owner per visitor per day, with where they came from.
+   Open letterunsaid.com/#me once on your own phone and computer so your own visits stay quiet. */
+(function(){
+  try{
+    if(location.hash === "#me"){ localStorage.setItem("unsaid_owner", "1"); history.replaceState(null, "", location.pathname + location.search); }
+    if(localStorage.getItem("unsaid_owner") === "1") return;
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+    if(localStorage.getItem("unsaid_hello") === today) return;
+    localStorage.setItem("unsaid_hello", today);
+  }catch(_){}
+  const ua = navigator.userAgent; let src = "";
+  try{ src = new URLSearchParams(location.search).get("utm_source") || ""; }catch(_){}
+  if(!src){
+    if(/musical_ly|BytedanceWebview|TikTok/i.test(ua)) src = "the TikTok app";
+    else if(/Instagram/i.test(ua)) src = "the Instagram app";
+    else if(/FBAN|FBAV/.test(ua)) src = "the Facebook app";
+    else { try{ const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; if(h && h !== location.hostname) src = h; }catch(_){} }
+  }
+  const names = { "tiktok.com":"TikTok", "tiktok":"TikTok", "fewerlines.com":"Fewer Lines", "fewerlines":"Fewer Lines", "t.co":"X", "x.com":"X", "twitter.com":"X",
+    "google.com":"Google", "google.com.ph":"Google", "bing.com":"Bing", "youtube.com":"YouTube", "m.youtube.com":"YouTube", "reddit.com":"Reddit",
+    "facebook.com":"Facebook", "m.facebook.com":"Facebook", "l.facebook.com":"Facebook", "instagram.com":"Instagram", "l.instagram.com":"Instagram",
+    "chatgpt.com":"ChatGPT", "perplexity.ai":"Perplexity" };
+  src = names[src.toLowerCase()] || src;
+  setTimeout(() => { supabaseClient.rpc("hello", { p_src: src || null, p_view: "front" }).then(() => {}, () => {}); }, 1500);
+})();
+</script>
+<script>
 (function(){
   const form = document.getElementById("uJoin"); if(!form) return;
   const input = document.getElementById("uJoinEmail"), msg = document.getElementById("uJoinMsg"), btn = form.querySelector("button");
