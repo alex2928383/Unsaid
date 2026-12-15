@@ -758,6 +758,7 @@ function envelopeFor(l){
     const acts = document.createElement("div"); acts.className = "readerActions";
     const felt = document.createElement("div"); felt.className = "feltLine";
     acts.appendChild(feltButton(l.id, 0, false, felt));
+    const sb = shareLetterButton(l); if (sb) acts.appendChild(sb);
     const fold = document.createElement("button"); fold.type = "button"; fold.className = "quiet"; fold.textContent = "Fold it back";
     fold.onclick = () => { card.replaceWith(env); env.focus(); };
     acts.appendChild(fold);
@@ -828,6 +829,7 @@ async function nextLetter(first){
   const acts = document.createElement("div"); acts.className = "readerActions";
   const felt = document.createElement("div"); felt.className = "feltLine";
   acts.appendChild(feltButton(l.id, l.felt, l.felt_by_me, felt));
+  const sb = shareLetterButton(l); if (sb) acts.appendChild(sb);
   const next = document.createElement("button"); next.type = "button"; next.className = "nextBtn";
   next.innerHTML = l.left_on_shelf > 0 ? 'Next letter →' : "That was the last one";
   next.onclick = () => nextLetter(false);
@@ -1147,7 +1149,7 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
       <a id="shareSave" download="unsaid-letter.png" href="#" style="display:inline-flex;align-items:center;border:1px solid #737373;color:#f0f0f0;text-decoration:none;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px;min-height:20px">Save image</a>
       <button type="button" id="shareClose" style="border:none;background:none;color:#bdbdbd;font:inherit;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 14px;min-height:46px;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Close</button>
     </div>
-    <div style="border-top:1px solid #333;padding-top:16px;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:8px">
+    <div id="saveLetterBlock" style="border-top:1px solid #333;padding-top:16px;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:8px">
       <a id="saveLetter" download="my-unsaid-letter.png" href="#" style="display:inline-flex;align-items:center;border:1px solid #737373;color:#f0f0f0;text-decoration:none;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;padding:13px 20px">Save my letter</a>
       <p style="margin:0;font-size:.8rem;color:#9a9a9a;line-height:1.6">A picture of the letter itself, with your words. It’s just for you, so keep it somewhere private.</p>
     </div>
@@ -1212,6 +1214,7 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
   </div>
 </div>
 <style>
+#saveLetterBlock[hidden]{display:none!important}
 #mailScene{position:fixed;inset:0;z-index:9998;background:#fff;color:#0a0a0a;font-family:"Times New Roman",Times,serif;overflow:auto}
 #mailScene[hidden]{display:none}
 .ms-wrap{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:36px 22px;text-align:center}
@@ -1527,7 +1530,76 @@ async function openPrivateSheet(){
   sheet.hidden = false;
   input.focus({ preventScroll: true }); input.select();
 }
+/* Share a letter from the mailbox as an image: the words, the date and the site, never the name it was written to. */
+function drawSharedLetter(text, createdAt){
+  const W = 1080, pad = 120, serif = '"Times New Roman", Times, Georgia, serif', ink = "#0a0a0a";
+  let body = String(text || "").trim(), cut = false;
+  if (body.length > 1100) { body = body.slice(0, 1100).replace(/\s+\S*$/, "") + "…"; cut = true; }
+  const m = document.createElement("canvas").getContext("2d");
+  let size = 44, lh = 74;
+  const wrap = () => {
+    m.font = `${size}px ${serif}`; const out = [];
+    body.split("\n").forEach(par => {
+      const words = par.split(/\s+/).filter(Boolean);
+      if (!words.length) { out.push(""); return; }
+      let line = "";
+      words.forEach(w => { const t = line ? line + " " + w : w; if (m.measureText(t).width > W - pad * 2 && line) { out.push(line); line = w; } else line = t; });
+      out.push(line);
+    });
+    return out;
+  };
+  let lines = wrap();
+  if (lines.length > 14) { size = 38; lh = 62; lines = wrap(); }
+  const top = 280, H = Math.max(1350, top + lines.length * lh + (cut ? 380 : 320));
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = ink; x.lineWidth = 3; x.strokeRect(50, 50, W - 100, H - 100);
+  let when = ""; try { when = new Date(createdAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) {}
+  x.fillStyle = "#666666"; x.font = `28px ${serif}`;
+  x.fillText(("A letter left on Unsaid" + (when ? " · " + when : "")).toUpperCase(), pad, 180);
+  x.fillStyle = ink; x.font = `${size}px ${serif}`;
+  lines.forEach((ln, i) => x.fillText(ln, pad, top + i * lh));
+  let y = top + lines.length * lh + 50;
+  x.font = `italic 38px ${serif}`; x.fillStyle = "#666666"; x.fillText("— unsigned", pad, y);
+  if (cut) { y += 70; x.font = `italic 32px ${serif}`; x.fillText("Read the rest at letterunsaid.com", pad, y); }
+  x.font = `30px ${serif}`; x.fillStyle = "#555555"; x.textAlign = "center";
+  x.fillText("L E T T E R U N S A I D . C O M", W / 2, H - 110);
+  return new Promise(res => c.toBlob(b => res(b), "image/png"));
+}
+function shareLetterButton(l){
+  if (!l || !l.content || HEAVY.test(l.content)) return null;
+  const b = document.createElement("button"); b.type = "button"; b.className = "feltBtn";
+  b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span>';
+  b.onclick = () => openLetterShare(l);
+  return b;
+}
+async function openLetterShare(l){
+  const sheet = document.getElementById("shareSheet"), img = document.getElementById("shareImg"),
+        save = document.getElementById("shareSave"), now = document.getElementById("shareNow"), note = document.getElementById("shareNote");
+  const blob = await drawSharedLetter(l.content, l.created_at);
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  img.src = url; img.alt = "A letter from Unsaid, without the name it was written to";
+  save.href = url; save.setAttribute("download", "unsaid-letter.png");
+  document.getElementById("saveLetterBlock").hidden = true;
+  document.getElementById("shareSheetTitle").textContent = "Share this letter. The name it was written to is left off.";
+  note.textContent = "If the buttons don’t work here, press and hold the picture to save it.";
+  const file = new File([blob], "unsaid-letter.png", { type: "image/png" });
+  const canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  now.hidden = !canFiles;
+  now.onclick = async () => {
+    try { await navigator.share({ files: [file], title: "A letter from Unsaid" }); try { gtag("event", "share_letter", { method: "share" }); } catch (e) {} }
+    catch (e) { if (e && e.name !== "AbortError") note.textContent = "Sharing didn’t open here. Press and hold the picture to save it, or use Save image."; }
+  };
+  save.onclick = () => { try { gtag("event", "share_letter", { method: "save" }); } catch (e) {} };
+  sheet.hidden = false;
+  (canFiles ? now : save).focus({ preventScroll: true });
+}
 async function openShareSheet(){
+  document.getElementById("saveLetterBlock").hidden = false;
+  document.getElementById("shareSheetTitle").textContent = "Tell someone you did it, without saying what it said.";
+  document.getElementById("shareSave").setAttribute("download", "unsaid-letter.png");
   const sheet = document.getElementById("shareSheet"), img = document.getElementById("shareImg"),
         save = document.getElementById("shareSave"), now = document.getElementById("shareNow"), note = document.getElementById("shareNote");
   const blob = await drawShareCard(sealedFeeling);
