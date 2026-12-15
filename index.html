@@ -641,7 +641,7 @@ function noMatchHelp(name){
   p1.textContent = `But someone left a letter about ${ABOUT[f]}. Maybe it’s the one you needed tonight.`;
   const read = document.createElement("button"); read.type = "button"; read.className = "nextBtn";
   read.innerHTML = 'Read it';
-  read.onclick = () => openShelf(f);
+  read.onclick = () => openShelf(f, "nomatch");
   const p2 = document.createElement("p"); p2.textContent = "Or write the letter you wish you’d found.";
   const write = document.createElement("button"); write.type = "button"; write.className = "quiet";
   write.textContent = `Write to ${name}`;
@@ -773,7 +773,7 @@ function envelopeFor(l){
 /* Shelves: one letter at a time, at random, from a feeling. The name it was written to is never shown here. */
 const FEEL_NAME = { missing:"Missing someone", love:"Love", family:"Family", thanks:"Thank you", sorry:"I’m sorry", goodbye:"Goodbye", "":"Anything" };
 const ABOUT = { missing:"missing someone", love:"love", family:"family", thanks:"being grateful", sorry:"being sorry", goodbye:"saying goodbye" };
-let shelfNow = null, seenOnShelf = [];
+let shelfNow = null, seenOnShelf = [], readFrom = "shelf";
 async function loadShelfCounts(){
   const { data, error } = await supabaseClient.rpc("shelf_counts");
   if(error || !data) return;
@@ -784,15 +784,15 @@ async function loadShelfCounts(){
     if(n) b.querySelector("[data-n]").textContent = `${n} ${n === 1 ? "letter" : "letters"}`;
   });
 }
-async function openShelf(f){
-  shelfNow = f; seenOnShelf = [];
+async function openShelf(f, from){
+  shelfNow = f; seenOnShelf = []; readFrom = from || "shelf";
   document.querySelectorAll(".shelf").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false"));
   await nextLetter(true);
 }
 async function nextLetter(first){
   const reader = document.getElementById("reader");
   reader.hidden = false;
-  const { data, error } = await supabaseClient.rpc("next_letter", { p_feeling: shelfNow || null, p_seen: seenOnShelf });
+  const { data, error } = await supabaseClient.rpc("next_letter", { p_feeling: shelfNow || null, p_seen: seenOnShelf, p_from: readFrom });
   reader.innerHTML = "";
   const top = document.createElement("div"); top.className = "readerTop";
   const where = document.createElement("span"); where.textContent = FEEL_NAME[shelfNow || ""];
@@ -870,7 +870,7 @@ loadShelfCounts();
     const f = r === "any" ? "" : r;
     if(!(f in FEEL_NAME)) return;
     history.replaceState(null, "", location.pathname + "#mailbox");
-    setTimeout(() => openShelf(f), 300);
+    setTimeout(() => openShelf(f, "sealed"), 300);
   }catch(e){}
 })();
 
