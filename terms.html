@@ -52,13 +52,18 @@
     a{
       color:#111;
     }
+  
+    .uhead{display:flex;justify-content:space-between;align-items:center;max-width:800px;margin:0 auto;padding:20px 20px;border-bottom:1px solid #e5e7eb}
+    .uhead a{color:#111;text-decoration:none;font-family:"Times New Roman",Times,serif}
+    .uhead .bk{font-size:.9rem}.uhead .bk:hover{text-decoration:underline}
+    .uhead .wm{font-size:1rem;letter-spacing:5px}
   </style>
 </head>
 
 <body>
 
   <!-- Back link (now correctly placed) -->
-  <a href="javascript:history.back()" class="back-link">← back</a>
+  <header class="uhead"><a class="bk" href="/">&larr; Back to Unsaid</a><a class="wm" href="/" aria-label="Unsaid home">UNSAID</a></header>
 
   <main class="page">
     <h1>Terms & Conditions</h1>

@@ -361,12 +361,11 @@ textarea{
 
 <div id="welcomeOverlay" role="dialog" aria-labelledby="welcomeText">
   <div class="welcome-box">
-    <p id="welcomeText">
-      Welcome to <strong>UNSAID</strong>.<br><br>
-      This is a quiet place to leave words you never got to say.<br>
-      When you’re ready, write your letter and press and hold to release it.
-    </p>
-    <button id="welcomeBtn">enter</button>
+    <div class="wk" aria-hidden="true">UNSAID</div>
+    <div class="wcap">Welcome</div>
+    <p id="welcomeText">A quiet place to leave the words you never got to say.</p>
+    <p class="wit">Write when you’re ready. Seal it, and let it go.</p>
+    <button id="welcomeBtn">Enter</button>
   </div>
 </div>
 
@@ -450,13 +449,11 @@ textarea{
 <div class="letter-sheet" id="write">
   <h2>Dear</h2>
 
-  <label>This letter is for… <span style="text-transform:none">(optional)</span></label>
+  <label for="firstName">This letter is for <span class="opt">· optional</span></label>
   <input id="firstName" placeholder="John Doe">
-  <div style="font-size:.75rem;color:#666;margin-top:6px;font-style:italic;">
-    You may leave this as John Doe or use an alias.
-  </div>
+  <div class="hint">Leave it as John Doe, or use an alias.</div>
 
-  <label>Letter</label>
+  <label for="letterText">Your letter</label>
   <textarea id="letterText" placeholder="I’ve carried this longer than I should have…"></textarea>
 <div
   id="emptyWarning"
@@ -471,7 +468,7 @@ textarea{
   An empty letter cannot be released.
 </div>
 
-  <label id="feelLabel">What is this letter about? <span style="text-transform:none">(optional)</span></label>
+  <label id="feelLabel">What is it about <span class="opt">· optional</span></label>
   <div class="feelPick" id="feelPick" role="group" aria-labelledby="feelLabel">
     <button type="button" class="feel" data-f="missing" aria-pressed="false">Missing someone</button>
     <button type="button" class="feel" data-f="love" aria-pressed="false">Love</button>
@@ -480,8 +477,8 @@ textarea{
     <button type="button" class="feel" data-f="sorry" aria-pressed="false">I’m sorry</button>
     <button type="button" class="feel" data-f="goodbye" aria-pressed="false">Goodbye</button>
   </div>
-  <div style="font-size:.75rem;color:#666;margin-top:8px;font-style:italic;">This helps someone carrying the same thing find your letter. The name you wrote to stays hidden on the shelves.</div>
-  <label id="whereLabel">Where should it go?</label>
+  <div class="hint">This helps someone carrying the same thing find your letter. The name you wrote to stays hidden on the shelves.</div>
+  <label id="whereLabel">Where should it go</label>
   <div class="feelPick" id="wherePick" role="group" aria-labelledby="whereLabel">
     <button type="button" class="feel" data-w="mailbox" aria-pressed="true">Leave it in the mailbox</button>
     <button type="button" class="feel" data-w="private" aria-pressed="false">Send it to them, privately</button>
@@ -498,14 +495,13 @@ textarea{
       <input type="date" id="openDate">
     </div>
   </div>
-  <div class="signature">— unsigned</div>
-
-<button class="seal" id="sealLetter">Seal Letter</button>
+  <div class="sealRow"><div class="signature">— unsigned</div>
+<button class="seal" id="sealLetter">Seal letter</button></div>
 </div>
 
 <div class="mailbox-section" id="mailbox">
   <div class="mailbox-header">
-    <div class="mailbox"><div class="flag"></div></div>
+    <svg class="mbIcon" width="64" height="52" viewBox="0 0 54 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 16a10 10 0 0 1 20 0v18H6z"/><path d="M16 6h24a10 10 0 0 1 10 10v18H26"/><path d="M38 16V4h8v6h-8"/><path d="M16 34v8"/></svg>
     <h2>Mailbox</h2>
   </div>
 
@@ -522,11 +518,14 @@ textarea{
   </div>
   <div id="reader" hidden aria-live="polite"></div>
 
-  <div class="orName">Or find letters left for a name</div>
+  <div class="findName">
+  <div class="orName">Find letters left for a name</div>
   <div class="search">
     <label for="searchFirst">Search for a name</label>
     <input id="searchFirst" placeholder="Jane Doe" autocomplete="off">
     <button onclick="searchLetters()">Search</button>
+  </div>
+  <p class="hint">Names you search are never saved.</p>
   </div>
   <div id="results"></div>
   <!-- AdSense Slot (loads only after a letter exists) -->
@@ -946,7 +945,7 @@ document.querySelectorAll("#wherePick .feel").forEach(b => b.addEventListener("c
   whereChoice = b.dataset.w;
   document.querySelectorAll("#wherePick .feel").forEach(x => x.setAttribute("aria-pressed", x.dataset.w === whereChoice ? "true" : "false"));
   document.getElementById("privateOpts").hidden = whereChoice !== "private";
-  document.getElementById("sealLetter").textContent = whereChoice === "private" ? "Seal and get the link" : "Seal Letter";
+  document.getElementById("sealLetter").textContent = whereChoice === "private" ? "Seal and get the link" : "Seal letter";
 }));
 document.querySelectorAll("#modePick .feel").forEach(b => b.addEventListener("click", () => {
   openMode = b.dataset.m;
@@ -967,22 +966,22 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
   
 
 <section class="fl-invite" aria-labelledby="fl-invite-title">
-  <div class="fl-invite-label">Also from the creator of Unsaid</div>
+  <div class="fl-invite-label">Also from the maker of Unsaid</div>
   <h2 id="fl-invite-title">Fewer Lines</h2>
-  <p>A quiet daily word puzzle. One word, described by a stranger in five lines. The fewer lines you need, the closer you were.</p>
+  <p>A quiet daily word puzzle, written by strangers. One word, five lines, hardest first.</p>
   <a class="fl-invite-btn" href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=invite_card&amp;utm_campaign=phase2">Play Fewer Lines</a>
 </section>
 
 <form class="ujoin" id="uJoin" aria-labelledby="uJoinHead" autocomplete="off" novalidate>
   <input class="uhp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="ujoin-label">Stay in touch</div>
-  <h2 id="uJoinHead">Hear when something new opens on Unsaid.</h2>
+  <h2 id="uJoinHead">Hear when something new opens.</h2>
   <div class="ujoin-row">
     <label for="uJoinEmail"><span class="ujoin-label">Your email</span>
       <input type="email" id="uJoinEmail" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
     <button type="submit">Keep me posted</button>
   </div>
-  <p class="ujoin-fine" id="uJoinMsg" aria-live="polite">A short, quiet note now and then. Your letters stay anonymous; your email is never shared and never tied to them.</p>
+  <p class="ujoin-fine" id="uJoinMsg" aria-live="polite">A short note now and then. Your email is never shared, and never tied to your letters.</p>
 </form>
 <style>
 .ujoin{max-width:620px;margin:80px auto 0;text-align:center}
@@ -1058,23 +1057,10 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
 @media(max-width:700px){.fl-invite{padding:36px 22px;margin-top:60px}}
 </style>
 
-<footer style="margin-top:80px;padding-top:20px;border-top:1px solid #e5e7eb;text-align:center;font-size:.85rem;color:#6b7280;">
-  <div style="margin-bottom:14px;font-style:italic;">
-    Unsaid is free. If it helped you, you can
-    <a href="https://ko-fi.com/unsaidletters" target="_blank" rel="noopener" onclick="try{gtag('event','support_click',{place:'footer'})}catch(e){}" style="color:#111;text-decoration:underline;text-underline-offset:3px;">support it on Ko-fi</a>.
-  </div>
-  <a href="/note.html" style="color:inherit;text-decoration:none;">Note from the Creator</a>
-  &nbsp;·&nbsp;
-  <a href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=footer&amp;utm_campaign=phase2" style="color:inherit;text-decoration:none;">Fewer Lines</a>
-  &nbsp;·&nbsp;
-  <a href="/contact.html" style="color:inherit;text-decoration:none;">Contact</a>
-  &nbsp;·&nbsp;
-  <a href="/privacy.html" style="color:inherit;text-decoration:none;">Privacy Policy</a>
-  &nbsp;·&nbsp;
-  <a href="/terms.html" style="color:inherit;text-decoration:none;">Terms & Conditions</a>
-  <div style="margin-top:12px;">
-    © <span id="uyear">2026</span> Unsaid
-  </div>
+<footer class="ufoot">
+  <p class="kofi">Unsaid is free. If it helped you, you can <a href="https://ko-fi.com/unsaidletters" target="_blank" rel="noopener" onclick="try{gtag('event','support_click',{place:'footer'})}catch(e){}">support it on Ko-fi</a>.</p>
+  <nav aria-label="More about Unsaid"><a href="/note.html">Note from the creator</a><span aria-hidden="true">·</span><a href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=footer&amp;utm_campaign=phase2">Fewer Lines</a><span aria-hidden="true">·</span><a href="/contact.html">Contact</a><br><a href="/privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="/terms.html">Terms</a></nav>
+  <p class="copy">© <span id="uyear">2026</span> Unsaid</p>
   <script>try{document.getElementById("uyear").textContent=String(new Date().getFullYear())}catch(e){}</script>
 </footer>
 
@@ -1907,6 +1893,55 @@ function typeSequence() {
   } catch(e) {}
 })();
 </script>
+<style id="cleanup">
+/* One-year clean-up: one width, one button style, readable sizes */
+:root{--col:720px}
+.letter-sheet{max-width:var(--col)}
+.mailbox-section{max-width:var(--col);padding:56px 48px}
+.fl-invite{max-width:var(--col);padding:40px 36px;margin-top:70px}
+.ujoin{max-width:var(--col);border:1px solid var(--ink);padding:36px 36px 30px;margin-top:24px}
+label{font-size:.78rem;letter-spacing:1.6px}
+label .opt{letter-spacing:1.2px;color:#9a9a9a}
+.hint{font-size:.84rem;color:#666;margin-top:8px;font-style:italic;line-height:1.5}
+#emptyWarning{font-size:.84rem!important}
+.subtitle{font-size:.78rem;letter-spacing:2px}
+.shelf small,.envelope .envDate,.readerTop,.quiet,.reportRow,.nameTag,.orName,.fl-invite-label,.ujoin-label,.adLabel,.qpoll .qk{font-size:.78rem}
+/* buttons: black for the main action, outline for the rest, same shape everywhere */
+.seal,.search button,.ujoin button,.fl-invite-btn,.nextBtn,.feltBtn,#welcomeBtn,.ways a{font-family:inherit;font-size:.76rem;letter-spacing:2.4px;text-transform:uppercase;min-height:48px;padding:12px 26px;border:1px solid var(--ink);border-radius:0}
+.seal,.ujoin button,.nextBtn,#welcomeBtn,.ways a.primary{background:#000;color:#fff}
+.seal:hover,.ujoin button:hover,.nextBtn:hover,#welcomeBtn:hover{background:#333;color:#fff}
+.search button,.fl-invite-btn,.feltBtn{background:#fff;color:var(--ink)}
+.search button:hover,.fl-invite-btn:hover{background:#000;color:#fff}
+/* the letter card: no empty gap, signature and seal on one line */
+.sealRow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:40px}
+.sealRow .signature{margin:0}
+.sealRow .seal{margin:0}
+/* mailbox */
+.mailbox-header{gap:18px;margin-bottom:34px}
+.mbIcon{flex:none;color:var(--ink)}
+.shelves .shelf:last-child{grid-column:1 / -1}
+@media(min-width:720px){.shelves .shelf:last-child{grid-column:span 2}}
+.findName{margin-top:44px;padding:24px 24px 20px;border:1px solid var(--line);background:#FBFAF7}
+.findName .orName{margin:0;padding:0;border:0;text-align:left}
+.findName .search label{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.findName .search button{margin-top:16px}
+/* welcome: a real card on paper */
+#welcomeOverlay{background:rgba(251,250,247,.985)!important}
+.welcome-box{background:#fff;border:1px solid var(--ink);padding:44px 34px 38px;margin:0 22px;box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.welcome-box .wk{font-size:2rem;letter-spacing:9px}
+.welcome-box .wcap{font-size:.78rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.welcome-box p{font-size:1.08rem;line-height:1.6;margin:20px 0 0}
+.welcome-box p.wit{font-size:1rem;font-style:italic;color:#555;margin:10px 0 28px}
+/* footer */
+.ufoot{margin-top:80px;padding-top:24px;border-top:1px solid #e5e7eb;text-align:center;font-size:.88rem;color:#6b7280;line-height:2}
+.ufoot .kofi{font-style:italic;margin:0 0 10px}
+.ufoot .kofi a{color:#111;text-decoration:underline;text-underline-offset:3px}
+.ufoot nav a{color:#333;text-decoration:none;padding:4px 2px}
+.ufoot nav a:hover{text-decoration:underline}
+.ufoot nav span{margin:0 8px}
+.ufoot .copy{margin:10px 0 0}
+@media(max-width:700px){.mailbox-section{padding:40px 20px}.fl-invite,.ujoin{padding:30px 20px}.findName{padding:20px 18px}}
+</style>
 </body>
 </html>
 
