@@ -303,7 +303,10 @@ textarea{
 @keyframes unfold{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.letter.opening{animation:none}.envelope:hover{transform:none}}
 /* Sobre announces the 500th letter */
-.note500 .sobre{display:block;width:120px;height:auto;margin:-4px auto 6px}
+.note500 .sobre{display:block;width:120px;height:auto;margin:-4px auto 6px;transform-origin:50% 92%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.note500 .sobre.dance{animation:sobreDance 1.1s ease-in-out 4}
+@keyframes sobreDance{0%{transform:translateY(0) rotate(0) scale(1,1)}12%{transform:translateY(0) rotate(0) scale(1.08,.9)}28%{transform:translateY(-22px) rotate(-10deg) scale(.96,1.06)}44%{transform:translateY(0) rotate(0) scale(1.08,.92)}60%{transform:translateY(-22px) rotate(10deg) scale(.96,1.06)}76%{transform:translateY(0) rotate(0) scale(1.06,.94)}88%{transform:translateY(-6px) rotate(-3deg)}100%{transform:translateY(0) rotate(0) scale(1,1)}}
+@media (prefers-reduced-motion:reduce){.note500 .sobre.dance{animation:none}}
 .qpoll{margin:40px auto 0;max-width:760px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
 .qpoll .qk{margin:0;font-size:.66rem;letter-spacing:2.5px;color:var(--muted)}
 .qpoll .qq{margin:6px 0 12px;font-size:1.05rem}.qpoll .qq.it{font-style:italic;font-size:1rem}
@@ -437,7 +440,7 @@ textarea{
 
 <aside class="note500" id="note500" hidden aria-label="A note from Unsaid">
   <button type="button" class="x" id="note500x" aria-label="Close this note">&times;</button>
-  <img class="sobre" src="/sobre/wave.svg" alt="Sobre, the Unsaid envelope, waving" width="220" height="190">
+  <img class="sobre" src="/sobre/wave.svg" alt="Sobre, the Unsaid envelope, doing a happy dance" title="Tap Sobre" width="220" height="190">
   <h3>Dear everyone who wrote here,</h3>
   <p>Five hundred letters. Some to people who are gone, some to people just across the room. None of them signed.</p>
   <p>Thank you for trusting this quiet place with them.</p>
@@ -1898,6 +1901,8 @@ function typeSequence() {
     const at = data && data.reached_at ? new Date(data.reached_at) : null;
     if (!at || Date.now() - at.getTime() > 7 * 864e5) return;
     const n = document.getElementById("note500"); n.hidden = false;
+    const sb = n.querySelector(".sobre"); const dance = () => { sb.classList.remove("dance"); void sb.offsetWidth; sb.classList.add("dance"); };
+    setTimeout(dance, 400); sb.addEventListener("click", dance); sb.addEventListener("animationend", () => sb.classList.remove("dance"));
     document.getElementById("note500x").onclick = () => { n.hidden = true; try { localStorage.setItem("unsaid_500_closed", "1"); } catch(e) {} };
   } catch(e) {}
 })();
