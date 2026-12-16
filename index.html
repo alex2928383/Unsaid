@@ -302,13 +302,8 @@ textarea{
 .letter.opening{animation:unfold .45s ease}
 @keyframes unfold{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.letter.opening{animation:none}.envelope:hover{transform:none}}
-/* Sobre, the hand-drawn envelope: small, shy, never near someone's letter */
-.sobreHi{text-align:center;margin:-8px auto 26px;max-width:420px}
-.sobreHi img{display:block;margin:0 auto;width:132px;height:auto}
-.sobreHi .hi{margin:2px 0 0;font-style:italic;font-size:1.05rem}
-.sobreHi .what{margin:4px 0 0;font-size:.86rem;color:var(--muted);line-height:1.5}
-.ms-sobre{width:118px;height:auto;margin-bottom:-6px}
-.sobreNap{display:block;width:110px;height:auto;margin:6px auto 6px}
+/* Sobre announces the 500th letter */
+.note500 .sobre{display:block;width:120px;height:auto;margin:-4px auto 6px}
 .qpoll{margin:40px auto 0;max-width:760px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
 .qpoll .qk{margin:0;font-size:.66rem;letter-spacing:2.5px;color:var(--muted)}
 .qpoll .qq{margin:6px 0 12px;font-size:1.05rem}.qpoll .qq.it{font-style:italic;font-size:1rem}
@@ -435,7 +430,6 @@ textarea{
 <h1>UNSAID</h1>
 <div class="subtitle">Letters left without return addresses</div>
 <div class="threshold">This is a quiet place to leave words you could not say.</div>
-<div class="sobreHi"><img src="/sobre/wave.svg" alt="Sobre, a small hand-drawn envelope, waving" width="220" height="190"><p class="hi">Hi. I&rsquo;m Sobre.</p><p class="what">I keep letters safe until they reach the right person.</p></div>
 <nav class="ways" aria-label="What would you like to do?">
   <a class="primary" href="#write">Write a letter</a>
   <a href="#mailbox">Read letters</a>
@@ -443,10 +437,11 @@ textarea{
 
 <aside class="note500" id="note500" hidden aria-label="A note from Unsaid">
   <button type="button" class="x" id="note500x" aria-label="Close this note">&times;</button>
+  <img class="sobre" src="/sobre/wave.svg" alt="Sobre, the Unsaid envelope, waving" width="220" height="190">
   <h3>Dear everyone who wrote here,</h3>
   <p>Five hundred letters. Some to people who are gone, some to people just across the room. None of them signed.</p>
   <p>Thank you for trusting this quiet place with them.</p>
-  <p class="from">&mdash; Unsaid</p>
+  <p class="from">&mdash; Sobre, for everyone at Unsaid</p>
 </aside>
 
 <div class="letter-sheet" id="write">
@@ -838,7 +833,6 @@ async function nextLetter(first){
   reader.appendChild(top);
   const l = data && data[0];
   if(error || !l){
-    const nap = document.createElement("img"); nap.className = "sobreNap"; nap.src = "/sobre/sleep.svg"; nap.alt = "Sobre, asleep"; reader.appendChild(nap);
     const empty = document.createElement("div"); empty.className = "empty";
     empty.textContent = error && String(error.message || "").includes("too_many_reads")
       ? "You have read many letters tonight. Rest a while, then come back."
@@ -1259,7 +1253,6 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
     </div>
     <p class="ms-caption" id="msCaption" aria-live="polite"></p>
     <div class="ms-end" id="msEnd" hidden>
-      <img id="msSobre" class="ms-sobre" src="/sobre/shy.svg" alt="Sobre hugging the seal" width="220" height="190">
       <h2 id="msTitle" tabindex="-1">It’s in the mailbox now.</h2>
       <p id="msSub" class="ms-sub"></p>
       <div id="msSupport" class="ms-support" hidden>
@@ -1561,7 +1554,6 @@ function playMailbox(){
     read.href = "/?read=" + (f || "any");
     read.textContent = f ? "Read one like it" : "Read a letter from tonight";
     document.getElementById("msSupport").hidden = !heavyLetter;
-    document.getElementById("msSobre").hidden = heavyLetter;
     document.getElementById("msShare").hidden = heavyLetter;
     wireSaveLetter("msSave", "msLetterImg", "msNote");
     document.getElementById("msEnd").hidden = false;

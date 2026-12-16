@@ -59,9 +59,7 @@ body{margin:0;padding:60px 20px 90px;background:#fff;color:var(--ink);font-famil
   call("open_private_letter", { p_code: code }).then(o => {
     if (!o || o.status === "not_found") { say("This letter isn’t here. The link may be wrong, or the letter may have been taken down."); return; }
     if (o.status === "gone") { say("This letter was meant to be read once, and it has already been opened. It’s gone now."); return; }
-    if (o.status === "not_yet") { say(`This letter is sealed until ${day(o.open_after + "T12:00:00")}. Come back then.`);
-      const im = document.createElement("img"); im.src = "/sobre/shy.svg"; im.alt = "Sobre, keeping the letter safe"; im.style.cssText = "display:block;width:130px;height:auto;margin:10px auto 0";
-      const s2 = el("p", "note", "Sobre is keeping it safe until then."); s2.style.fontStyle = "italic"; view.appendChild(im); view.appendChild(s2); return; }
+    if (o.status === "not_yet") { say(`This letter is sealed until ${day(o.open_after + "T12:00:00")}. Come back then.`); return; }
     view.innerHTML = "";
     const sheet = el("article", "sheet");
     const to = o.recipient && o.recipient !== "John Doe" ? `To ${o.recipient} · ` : "";
