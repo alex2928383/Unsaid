@@ -302,6 +302,15 @@ textarea{
 .letter.opening{animation:unfold .45s ease}
 @keyframes unfold{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.letter.opening{animation:none}.envelope:hover{transform:none}}
+.qpoll{margin:40px auto 0;max-width:760px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+.qpoll .qk{margin:0;font-size:.66rem;letter-spacing:2.5px;color:var(--muted)}
+.qpoll .qq{margin:6px 0 12px;font-size:1.05rem}.qpoll .qq.it{font-style:italic;font-size:1rem}
+.qpoll .qo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qpoll .qo button{font:inherit;font-size:.9rem;padding:8px 14px;min-height:40px;border:1px solid #cfcfcf;border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.qpoll .qo button:hover{border-color:var(--ink)}.qpoll .qo button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qpoll .qn{margin:10px 0 0;font-size:.78rem;color:var(--muted);font-style:italic}
+.qpoll form{display:flex;gap:8px;max-width:460px;margin:6px auto 0}.qpoll input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #cfcfcf;background:#fff}
+.qpoll form button{font:inherit;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
 .readerAd{margin:46px auto 0;max-width:760px;padding-top:18px;border-top:1px solid var(--line);min-height:60px}
 .adLabel{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:#888;text-align:center;margin-bottom:8px}
 .feelPick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -836,8 +845,42 @@ async function nextLetter(first){
   acts.appendChild(next);
   reader.appendChild(acts); reader.appendChild(felt);
   const ad = readerAd(); if (ad) reader.appendChild(ad);
+  if (seenOnShelf.length === 4) quietPoll(reader);
   if(first) reader.scrollIntoView({ behavior: "smooth", block: "start" });
   else card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+/* A quiet question: under the 4th letter read, at most once a month, never a pop-up. Never near writing. */
+let pollQ;
+async function quietPoll(host){
+  try {
+    if (Date.now() - (+localStorage.getItem("unsaid_poll_seen") || 0) < 30 * 864e5) return;
+    if (pollQ === undefined) { const { data } = await supabaseClient.rpc("get_poll"); pollQ = data || null; }
+    const q = pollQ; if (!q || !q.id || !host.isConnected || host.querySelector(".qpoll")) return;
+    localStorage.setItem("unsaid_poll_seen", String(Date.now()));
+    const box = document.createElement("div"); box.className = "qpoll";
+    const head = (t, it) => { const k = document.createElement("p"); k.className = "qk"; k.textContent = "BEFORE YOU GO";
+      const p = document.createElement("p"); p.className = "qq" + (it ? " it" : ""); p.textContent = t; return [k, p]; };
+    head(q.question).forEach(e => box.appendChild(e));
+    const opts = document.createElement("div"); opts.className = "qo";
+    (q.options || []).forEach(o => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = o;
+      b.onclick = async () => {
+        opts.querySelectorAll("button").forEach(x => x.disabled = true); b.classList.add("on");
+        try { await supabaseClient.rpc("answer_poll", { p_qid: q.id, p_answer: o }); } catch(e) {}
+        box.innerHTML = ""; head("Thank you for telling us.", true).forEach(e => box.appendChild(e));
+        const f = document.createElement("form"); const inp = document.createElement("input");
+        inp.maxLength = 200; inp.placeholder = "Anything else? (optional)"; inp.setAttribute("aria-label", "Anything else? (optional)");
+        const sb = document.createElement("button"); sb.textContent = "Send"; f.appendChild(inp); f.appendChild(sb); box.appendChild(f);
+        f.onsubmit = async e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return;
+          try { await supabaseClient.rpc("answer_poll", { p_qid: q.id, p_answer: o, p_comment: v }); } catch(err) {}
+          const done = document.createElement("p"); done.className = "qn"; done.textContent = "Sent. Thank you."; f.replaceWith(done); };
+      };
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    const n = document.createElement("p"); n.className = "qn"; n.textContent = "Optional. Nothing about you is saved."; box.appendChild(n);
+    host.appendChild(box);
+  } catch(e) {}
 }
 /* A quiet ad inside the shelf reader: after the 3rd letter read, then every 4th. Never on the owner's devices. */
 function isOwner(){ try { return localStorage.getItem("unsaid_owner") === "1"; } catch(e) { return false; } }
