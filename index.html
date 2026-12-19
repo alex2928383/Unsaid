@@ -359,76 +359,6 @@ textarea{
 
 <body>
 
-<div id="welcomeOverlay" role="dialog" aria-labelledby="welcomeText">
-  <div class="welcome-box">
-    <div class="wk" aria-hidden="true">UNSAID</div>
-    <div class="wcap">Welcome</div>
-    <p id="welcomeText">A quiet place to leave the words you never got to say.</p>
-    <p class="wit">Write when you’re ready. Seal it, and let it go.</p>
-    <button id="welcomeBtn">Enter</button>
-  </div>
-</div>
-
-<style>
-  #welcomeOverlay{
-    position:fixed;
-    inset:0;
-    background:rgba(255,255,255,.96);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    z-index:9999;
-  }
-
-  .welcome-box{
-    max-width:420px;
-    text-align:center;
-    font-family:"Times New Roman", Times, serif;
-    color:#111;
-    line-height:1.8;
-  }
-
-  .welcome-box p{
-    font-size:.95rem;
-    margin-bottom:30px;
-  }
-
-  #welcomeBtn{
-    padding:10px 32px;
-    border:1px solid #000;
-    background:#fff;
-    font-family:inherit;
-    letter-spacing:2px;
-    font-size:.7rem;
-    text-transform:uppercase;
-    cursor:pointer;
-  }
-
-  #welcomeBtn:hover{
-    background:#000;
-    color:#fff;
-  }
-</style>
-
-<script>
-(function(){
-  const overlay = document.getElementById("welcomeOverlay");
-  const btn = document.getElementById("welcomeBtn");
-
-  if(localStorage.getItem("unsaid_welcomed")){
-    overlay.remove();
-    return;
-  }
-
-  btn.addEventListener("click", () => {
-    localStorage.setItem("unsaid_welcomed", "true");
-    overlay.style.opacity = "0";
-    setTimeout(() => overlay.remove(), 400);
-  });
-})();
-</script>
-
-
 <h1>UNSAID</h1>
 <div class="subtitle">Letters left without return addresses</div>
 <div class="countline">500+ letters &middot; 1,000+ readers</div>
@@ -864,7 +794,7 @@ async function nextLetter(first){
   next.onclick = () => nextLetter(false);
   acts.appendChild(next);
   reader.appendChild(acts); reader.appendChild(felt);
-  const ad = readerAd(); if (ad) reader.appendChild(ad);
+  const ad = readerAd(l); if (ad) reader.appendChild(ad);
   if (seenOnShelf.length === 4) quietPoll(reader);
   if(first) reader.scrollIntoView({ behavior: "smooth", block: "start" });
   else card.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -904,9 +834,11 @@ async function quietPoll(host){
 }
 /* A quiet ad inside the shelf reader: after the 3rd letter read, then every 4th. Never on the owner's devices. */
 function isOwner(){ try { return localStorage.getItem("unsaid_owner") === "1"; } catch(e) { return false; } }
-function readerAd(){
+function isHeavyText(t){ try { return typeof HEAVY !== "undefined" && HEAVY.test(t || ""); } catch(e) { return false; } }
+function readerAd(l){
   const n = seenOnShelf.length;
   if (isOwner() || n < 3 || (n - 3) % 4 !== 0) return null;
+  if (l && isHeavyText(l.content)) return null;   /* never an ad next to a heavy letter */
   const box = document.createElement("div"); box.className = "readerAd";
   const label = document.createElement("div"); label.className = "adLabel"; label.textContent = "Advertisement";
   const ins = document.createElement("ins");
@@ -1058,9 +990,15 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
 @media(max-width:700px){.fl-invite{padding:36px 22px;margin-top:60px}}
 </style>
 
+<section class="uguides" aria-labelledby="uguidesH">
+  <h2 id="uguidesH">Not sure where to start?</h2>
+  <p>Short guides for writing the things you never said.</p>
+  <ul><li><a href="/guides/how-to-write-a-letter-you-will-never-send.html">How to write a letter you will never send</a></li><li><a href="/guides/letters-for-grief.html">Writing a letter to someone who has died</a></li><li><a href="/guides/how-to-say-sorry-when-you-cant.html">How to say sorry when you can&rsquo;t say it to them</a></li><li><a href="/guides/letters-to-someone-you-still-miss.html">Letters to someone you still miss</a></li><li><a href="/guides/why-unsent-letters-help.html">Why writing unsent letters can help</a></li></ul>
+  <p class="more"><a href="/guides/">All guides</a> &middot; <a href="/about.html">About Unsaid</a></p>
+</section>
 <footer class="ufoot">
   <p class="kofi">Unsaid is free. If it helped you, you can <a href="https://ko-fi.com/unsaidletters" target="_blank" rel="noopener" onclick="try{gtag('event','support_click',{place:'footer'})}catch(e){}">support it on Ko-fi</a>.</p>
-  <nav aria-label="More about Unsaid"><a href="/note.html">Note from the creator</a><span aria-hidden="true">·</span><a href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=footer&amp;utm_campaign=phase2">Fewer Lines</a><span aria-hidden="true">·</span><a href="/contact.html">Contact</a><br><a href="/privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="/terms.html">Terms</a></nav>
+  <nav aria-label="More about Unsaid"><a href="/about.html">About</a><span aria-hidden="true">·</span><a href="/guides/">Guides</a><span aria-hidden="true">·</span><a href="/note.html">Note from the creator</a><span aria-hidden="true">·</span><a href="https://fewerlines.com/?utm_source=unsaid&amp;utm_medium=footer&amp;utm_campaign=phase2">Fewer Lines</a><span aria-hidden="true">·</span><a href="/contact.html">Contact</a><br><a href="/privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="/terms.html">Terms</a></nav>
   <p class="copy">© <span id="uyear">2026</span> Unsaid</p>
   <script>try{document.getElementById("uyear").textContent=String(new Date().getFullYear())}catch(e){}</script>
 </footer>
@@ -1837,6 +1775,14 @@ function typeSequence() {
       l.textContent && l.textContent.trim().length > 300
     );
   }
+  /* never show this ad while a heavy letter is on screen */
+  function heavyVisible(){
+    return [...document.querySelectorAll(".letter")].some(l => isHeavyText(l.textContent));
+  }
+  function syncSlot(){
+    const slot = document.getElementById("adsense-slot");
+    if(slot && adsLoaded) slot.style.display = heavyVisible() ? "none" : "block";
+  }
 
   function loadAdSense(){
     if(adsLoaded) return;
@@ -1850,7 +1796,7 @@ function typeSequence() {
     script.onload = () => {
       const slot = document.getElementById("adsense-slot");
       if(slot){
-        slot.style.display = "block";
+        slot.style.display = heavyVisible() ? "none" : "block";
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       }
     };
@@ -1862,10 +1808,8 @@ function typeSequence() {
   if(!results) return;
 
   const observer = new MutationObserver(() => {
-    if(letterIsVisible()){
-      observer.disconnect();
-      loadAdSense();
-    }
+    if(!adsLoaded && letterIsVisible() && !heavyVisible()) loadAdSense();
+    syncSlot();
   });
 
   observer.observe(results, {
@@ -1895,6 +1839,7 @@ function typeSequence() {
 })();
 </script>
 <style id="cleanup">
+.uguides{max-width:var(--col,720px);margin:70px auto 10px;padding:0 20px;text-align:left}.uguides h2{font-weight:400;font-size:1.3rem;margin:0 0 6px}.uguides p{color:var(--muted);margin:0 0 12px}.uguides ul{list-style:none;padding:0;margin:0 0 12px}.uguides li{border-top:1px solid #e5e5e2;padding:12px 0}.uguides li a{color:var(--ink);text-decoration:none;font-size:1.05rem}.uguides li a:hover{text-decoration:underline}.uguides .more a{color:var(--ink)}
 .countline{text-align:center;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:-26px 0 24px}
 /* One-year clean-up: one width, one button style, readable sizes */
 :root{--col:720px}
@@ -1927,13 +1872,6 @@ label .opt{letter-spacing:1.2px;color:#9a9a9a}
 .findName .orName{margin:0;padding:0;border:0;text-align:left}
 .findName .search label{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
 .findName .search button{margin-top:16px}
-/* welcome: a real card on paper */
-#welcomeOverlay{background:rgba(251,250,247,.985)!important}
-.welcome-box{background:#fff;border:1px solid var(--ink);padding:44px 34px 38px;margin:0 22px;box-shadow:0 18px 40px rgba(0,0,0,.08)}
-.welcome-box .wk{font-size:2rem;letter-spacing:9px}
-.welcome-box .wcap{font-size:.78rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:8px}
-.welcome-box p{font-size:1.08rem;line-height:1.6;margin:20px 0 0}
-.welcome-box p.wit{font-size:1rem;font-style:italic;color:#555;margin:10px 0 28px}
 /* footer */
 .ufoot{margin-top:80px;padding-top:24px;border-top:1px solid #e5e7eb;text-align:center;font-size:.88rem;color:#6b7280;line-height:2}
 .ufoot .kofi{font-style:italic;margin:0 0 10px}
