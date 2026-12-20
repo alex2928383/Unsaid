@@ -1382,7 +1382,7 @@ document.querySelectorAll("#feelPick .feel").forEach(b => b.addEventListener("cl
 /* Words that suggest someone may be thinking of ending their life or hurting themselves (English and Tagalog).
    When a sealed letter carries them, the closing screen offers the crisis hotlines instead of the game,
    and stays open instead of fading to a blank page. */
-const HEAVY = /\b(kill(ing)? my ?self|end(ing)? my (own )?life|end it all|suicid(e|al)|(want|wanna|wish) (to )?die|don'?t want to (live|be alive|exist)|self[- ]?harm|(cut|cutting|hurt|hurting) my ?self|not (be|being) here anymore|magpakamatay|nagpakamatay|papatayin (ko )?(ang )?sarili|patayin (ang |ko )?(ang )?sarili|ayoko(ng)? (na(ng)? )?mabuhay|ayaw ko na(ng)? mabuhay|gusto ko na(ng)? mamatay|sana mamatay na ako)\b/i;
+const HEAVY = /\b(kill(ing)? my ?self|end(ing)? my (own )?life|end it all|suicid(e|al)|(want|wanna|wish) (to )?die|don'?t want to (live|be alive|exist)|self[- ]?harm|(cut|cutting|hurt|hurting) my ?self|not (be|being) here anymore|(don'?t|do not|no longer) want to be (here|alive|around)|(want|wanna) to disappear forever|magpakamatay|nagpakamatay|papatayin (ko )?(ang )?sarili|patayin (ang |ko )?(ang )?sarili|ayoko(ng)? (na(ng)? )?mabuhay|ayaw ko na(ng)? mabuhay|gusto ko na(ng)? mamatay|sana mamatay na ako)\b/i;
 let heavyLetter = false;
 let sealedFeeling = "";
 
