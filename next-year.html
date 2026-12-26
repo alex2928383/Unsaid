@@ -7,6 +7,13 @@
 <meta name="description" content="Write a letter to who you'll be a year from now. Unsaid keeps it sealed until January 1, 2028. Anonymous, no account.">
 <meta property="og:title" content="Dear next year · Unsaid">
 <meta property="og:description" content="Write to who you'll be a year from now. It stays sealed until January 1, 2028.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://letterunsaid.com/next-year.html">
+<meta property="og:image" content="https://letterunsaid.com/dear-next-year.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://letterunsaid.com/next-year.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VZ01L13V81"></script>
@@ -14,6 +21,7 @@
 <style>
 :root{--ink:#0a0a0a;--muted:#666;--line:#d1d5db;--cream:#f4efe6;--wax:#8e1b1b}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;padding:60px 20px 110px;background:#fff;color:var(--ink);font-family:"Times New Roman",Times,serif}
 a{color:var(--ink)}
 h1{text-align:center;font-size:2.6rem;font-weight:400;letter-spacing:6px;margin:0 0 8px}
@@ -227,23 +235,25 @@ $("sealBtn").onclick = async () => {
   try {
     const code = await rpc("create_private_letter", { p_recipient:"Me, next year", p_content:text, p_feeling:"nextyear", p_mode:"date", p_open_after:OPENS });
     let shelved = false;
-    if ($("alsoShelf").checked && !heavy) {
+    const tooShort = text.replace(/\s+/g, " ").length < 40;
+    if ($("alsoShelf").checked && !heavy && !tooShort) {
       try { await insertLetter({ recipient:"Me, next year", content:text, feeling:"nextyear" }); shelved = true; } catch (e) {}
     }
     sealedText = text;
     try { localStorage.removeItem(DRAFT); } catch (e) {}
-    showDone(String(code || ""), shelved);
+    showDone(String(code || ""), shelved, $("alsoShelf").checked && tooShort && !heavy);
     ev("nextyear_seal", { shelf: shelved ? 1 : 0 });
   } catch (e) {
     warn.textContent = errText(e.message); warn.style.display = "block";
   } finally { btn.disabled = false; btn.textContent = "Seal until 2028"; }
 };
 
-function showDone(code, shelved){
+function showDone(code, shelved, shortNote){
   const link = location.origin + LINK_PAGE + code;
   $("linkOut").value = link;
   $("writeView").hidden = true; $("doneView").hidden = false;
-  $("shelfNote").hidden = !shelved;
+  $("shelfNote").hidden = !(shelved || shortNote);
+  $("shelfNote").textContent = shelved ? "A copy is on the Dear Next Year shelf. It will appear there within the hour." : "It was too short for the shelf, so it’s sealed just for you.";
   $("support").hidden = !heavy;
   $("videoBtn").hidden = heavy;
   setupRemind(code, link);
