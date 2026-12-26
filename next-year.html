@@ -127,7 +127,7 @@ textarea{width:100%;min-height:240px;border:none;border-bottom:1px solid var(--i
     </div>
     <div class="panel remind" id="remind">
       <h3>Don’t lose it</h3>
-      <p class="quiet" style="margin:0">Pick one or more ways to be reminded on January 1, 2028.</p>
+      <p class="quiet" style="margin:0">Add a reminder for January 1, 2028, with your link inside.</p>
       <span class="lbl">Add it to your calendar</span>
       <div class="opts">
         <a class="opt" id="calApple" target="_blank" rel="noopener">iPhone · Mac</a>
@@ -135,23 +135,14 @@ textarea{width:100%;min-height:240px;border:none;border-bottom:1px solid var(--i
         <a class="opt" id="calOutlook" target="_blank" rel="noopener">Outlook</a>
         <a class="opt" id="calOther" download="dear-next-year.ics">Other (.ics file)</a>
       </div>
-      <span class="lbl">Send the link to yourself</span>
-      <div class="opts">
-        <a class="opt" id="toText">Text it to me</a>
-        <a class="opt" id="toEmail">Email it to me</a>
-        <button class="opt" id="toShare" type="button" hidden>Save it somewhere else</button>
-      </div>
-      <span class="lbl">Or we’ll email you on January 1, 2028</span>
-      <div class="linkbox" style="margin-top:8px;max-width:none"><input id="remEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Your email"><button class="btn" id="remBtn" type="button" style="padding:10px 16px;letter-spacing:2px">Remind me</button></div>
-      <p class="quiet" id="remNote" style="font-size:.82rem">One email with your link, then we delete your address. Nothing else, ever.</p>
-      <p class="quiet" style="font-size:.82rem;margin-top:4px">Your link is the key to your letter, so these copies of it stay with you, your calendar or your inbox.</p>
+      <p class="quiet" style="font-size:.82rem;margin-top:14px">The event holds your link, so it stays with you in your own calendar.</p>
     </div>
     <p class="quiet" id="shelfNote" hidden>A copy is on the Dear Next Year shelf. It will appear there within the hour.</p>
     <div class="support" id="support" hidden>If this letter is heavy to carry, you don’t have to carry it alone.<br>Philippines · NCMH Crisis Hotline · 24/7, free: <a href="tel:1553">1553</a> · <a href="tel:+639190571553">0919-057-1553</a> · <a href="tel:+639178998727">0917-899-8727</a><br>Anywhere else: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></div>
 
     <div class="panel" id="videoPanel" hidden>
       <h3>Share as a video</h3>
-      <p class="quiet" style="margin:0">A 9-second clip for Stories, TikTok or Reels. Your letter stays sealed.</p>
+      <p class="quiet" style="margin:0">A 10-second clip for Stories, TikTok or Reels. Your letter stays sealed.</p>
       <span class="lbl" style="margin-top:20px">How much to show</span>
       <label class="radio on"><input type="radio" name="show" value="none" checked><span><b>Just the envelope</b><small>Nobody sees a word. Recommended.</small></span></label>
       <label class="radio"><input type="radio" name="show" value="line"><span><b>One line</b><small>Only the line you type here. Leave out names.</small></span></label>
@@ -269,28 +260,8 @@ function setupRemind(code, link){
   $("calOther").href = ICS_FN + code;
   $("calGoogle").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + q(title) + "&dates=20280101/20280102&details=" + q(body);
   $("calOutlook").href = "https://outlook.live.com/calendar/0/action/compose?subject=" + q(title) + "&startdt=2028-01-01&enddt=2028-01-02&allday=true&body=" + q(body);
-  const msg = "My Unsaid letter to myself opens on January 1, 2028. The link: " + link;
-  const ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
-  $("toText").href = "sms:" + (ios ? "&" : "?") + "body=" + q(msg);
-  $("toEmail").href = "mailto:?subject=" + q("Open on January 1, 2028: my letter to myself") + "&body=" + q(msg);
-  $("toShare").hidden = !navigator.share;
-  $("toShare").onclick = () => { navigator.share({ title: "My letter to next year", text: msg }).then(() => ev("nextyear_remind", { how: "share" }), () => {}); };
-  [["calApple","apple"],["calGoogle","google"],["calOutlook","outlook"],["calOther","ics"],["toText","text"],["toEmail","email_self"]].forEach(([id, how]) => $(id).addEventListener("click", () => ev("nextyear_remind", { how })));
+  [["calApple","apple"],["calGoogle","google"],["calOutlook","outlook"],["calOther","ics"]].forEach(([id, how]) => $(id).addEventListener("click", () => ev("nextyear_remind", { how })));
 }
-$("remBtn").onclick = async () => {
-  const e = $("remEmail").value.trim(), n = $("remNote");
-  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e)) { n.textContent = "That email doesn’t look right. Check it and try again."; return; }
-  $("remBtn").disabled = true;
-  try {
-    await rpc("nextyear_remind", { p_code: myCode, p_email: e });
-    n.textContent = "Done. We’ll email you on January 1, 2028, then delete your address.";
-    $("remEmail").value = ""; $("remBtn").textContent = "Saved";
-    ev("nextyear_remind", { how: "email_us" });
-  } catch (err) {
-    n.textContent = "That didn’t save just now. Please try again, or use one of the options above.";
-    $("remBtn").disabled = false;
-  }
-};
 $("copyBtn").onclick = async () => {
   const v = $("linkOut").value;
   try { await navigator.clipboard.writeText(v); } catch (e) { $("linkOut").select(); document.execCommand("copy"); }
@@ -323,105 +294,220 @@ function wrapText(x, text, maxW){
   text.split(/\s+/).forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; });
   if (cur) out.push(cur); return out;
 }
-/* One frame at time t (seconds, 0–9) on a W×H canvas. */
-function frame(x, W, H, t, o){
-  const u = W / 1080, cx = W / 2, cy = H / 2, sq = H < W * 1.4;
-  x.fillStyle = "#f4efe6"; x.fillRect(0, 0, W, H);
-  // soft paper grain
-  x.fillStyle = "rgba(0,0,0,0.018)"; for (let i = 0; i < 40; i++) x.fillRect(((i * 977) % W), ((i * 613) % H), 3 * u, 3 * u);
-  const endA = ease((t - 7.0) / 0.6);
-  const pw = 640 * u, ph = (sq ? 520 : 760) * u, py = cy - ph / 2 - (sq ? 20 : 60) * u;
-  const ew = 680 * u, eh = 440 * u, ey = cy - eh / 2 + (sq ? -70 : 40) * u;
-  x.globalAlpha = 1 - endA;
-  if (t < 5.2) {
-    // heading
-    x.fillStyle = "#666"; x.font = `${30 * u}px ${SERIF}`; x.textAlign = "center";
-    x.globalAlpha = (1 - endA) * (1 - ease((t - 3.0) / 0.6)) * ease(t / 0.5);
-    x.fillText("D E A R   N E X T   Y E A R ,", cx, py - 50 * u);
-    x.globalAlpha = 1 - endA;
-  }
-  const fold = ease((t - 3.0) / 1.6);           // paper folds down into the envelope
-  const envIn = ease((t - 2.9) / 0.7);
-  if (envIn > 0) {
-    x.globalAlpha = envIn * (1 - endA);
-    x.fillStyle = "#fff"; x.strokeStyle = "#0a0a0a"; x.lineWidth = 3 * u;
-    x.fillRect(cx - ew / 2, ey, ew, eh); x.strokeRect(cx - ew / 2, ey, ew, eh);
-    const close0 = ease((t - 4.5) / 0.6);
-    if (close0 <= 0.5) { // open flap, behind the paper
-      const tipY = ey - (eh * (sq ? 0.42 : 0.62)) * (1 - close0) + (eh * 0.6) * close0;
-      x.beginPath(); x.moveTo(cx - ew / 2, ey); x.lineTo(cx, tipY); x.lineTo(cx + ew / 2, ey); x.closePath(); x.fill(); x.stroke();
+/* One frame at time t (seconds, 0–10) on a W×H canvas. The letter folds in thirds,
+   slides into the envelope, the flap closes, wax drips, and a stamp presses the seal. */
+const LEN = 10;
+function paperFace(W, H, pw, ph, S, t, o){
+  // the flat letter, drawn once per frame to an offscreen sheet
+  const c = paperFace.c || (paperFace.c = document.createElement("canvas"));
+  if (c.width !== Math.ceil(pw) || c.height !== Math.ceil(ph)) { c.width = Math.ceil(pw); c.height = Math.ceil(ph); }
+  const x = c.getContext("2d");
+  x.fillStyle = "#fffdf9"; x.fillRect(0, 0, pw, ph);
+  x.fillStyle = "#8a8a8a"; x.font = `${26 * S}px ${SERIF}`; x.textAlign = "left";
+  x.fillText("T O   M E ,   N E X T   Y E A R", 64 * S, 90 * S);
+  if (o.show === "line" && o.line) {
+    x.fillStyle = "#0a0a0a"; x.font = `${48 * S}px ${SERIF}`;
+    const shown = o.line.slice(0, Math.floor(o.line.length * ease((t - 0.3) / 1.3)));
+    wrapText(x, shown, pw - 128 * S).slice(0, 6).forEach((ln, i) => x.fillText(ln, 64 * S, 190 * S + i * 74 * S));
+  } else {
+    const widths = [0.9, 0.8, 0.94, 0.66, 0.86, 0.74, 0.9, 0.58, 0.8];
+    for (let i = 0; i < 9; i++) {
+      const a = ease((t - 0.2 - i * 0.14) / 0.35); if (a <= 0) continue;
+      x.fillStyle = "rgba(30,30,30,0.17)";
+      const w = (pw - 128 * S) * widths[i] * a, y = 150 * S + i * 64 * S;
+      x.beginPath(); if (x.roundRect) x.roundRect(64 * S, y, w, 16 * S, 8 * S); else x.rect(64 * S, y, w, 16 * S); x.fill();
     }
   }
-  if (t < 4.8) {
-    const sy = 1 - 0.72 * fold, ty = py + (ey + 40 * u - py) * fold;
-    const hh = ph * sy, ww = pw * (1 - 0.12 * fold);
-    x.globalAlpha = (1 - ease((t - 4.4) / 0.4)) * (1 - endA) * ease(t / 0.4);
-    x.save(); x.shadowColor = "rgba(0,0,0,0.10)"; x.shadowBlur = 30 * u; x.shadowOffsetY = 10 * u;
-    x.fillStyle = "#fff"; x.fillRect(cx - ww / 2, ty, ww, hh); x.restore();
-    x.strokeStyle = "#cfc8bc"; x.lineWidth = 2 * u; x.strokeRect(cx - ww / 2, ty, ww, hh);
-    x.save(); x.beginPath(); x.rect(cx - ww / 2, ty, ww, hh); x.clip();
-    x.translate(cx - ww / 2, ty); x.scale(ww / pw, sy);
-    if (o.show === "line" && o.line) {
-      x.fillStyle = "#0a0a0a"; x.textAlign = "left"; x.font = `${50 * u}px ${SERIF}`;
-      const shown = o.line.slice(0, Math.floor(o.line.length * ease((t - 0.5) / 2.0)));
-      wrapText(x, shown, pw - 140 * u).forEach((ln, i) => x.fillText(ln, 70 * u, 130 * u + i * 76 * u));
-      x.fillStyle = "#888"; x.font = `italic ${36 * u}px ${SERIF}`; x.fillText("— me", 70 * u, ph - 80 * u);
-    } else {
-      const widths = [0.86, 0.78, 0.9, 0.64, 0.82, 0.7, 0.88, 0.5, 0.76];
-      const rows = sq ? 6 : 9;
-      for (let i = 0; i < rows; i++) {
-        const a = ease((t - 0.4 - i * 0.22) / 0.4); if (a <= 0) continue;
-        x.fillStyle = `rgba(40,40,40,${0.16 * a})`;
-        const w = (pw - 140 * u) * widths[i] * a;
-        x.beginPath(); x.roundRect ? x.roundRect(70 * u, 100 * u + i * 66 * u, w, 18 * u, 9 * u) : x.rect(70 * u, 100 * u + i * 66 * u, w, 18 * u); x.fill();
+  x.fillStyle = "#8a8a8a"; x.font = `italic ${34 * S}px ${SERIF}`; x.fillText("— me", 64 * S, ph - 70 * S);
+  return c;
+}
+function waxPath(x, cx, cy, r, seed){
+  x.beginPath();
+  for (let k = 0; k <= 48; k++) {
+    const a = k / 48 * Math.PI * 2;
+    const rr = r * (1 + 0.06 * Math.sin(a * 5 + seed) + 0.04 * Math.sin(a * 9 + seed * 2) + 0.03 * Math.sin(a * 13 + 1));
+    const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+    k ? x.lineTo(px, py) : x.moveTo(px, py);
+  }
+  x.closePath();
+}
+function frame(x, W, H, t, o){
+  const u = W / 1080, sq = H < W * 1.4, S = u * (sq ? 0.72 : 1);
+  const cx = W / 2, cy = H / 2;
+  x.fillStyle = "#f4efe6"; x.fillRect(0, 0, W, H);
+  const vg = x.createRadialGradient(cx, cy, H * 0.2, cx, cy, H * 0.75);
+  vg.addColorStop(0, "rgba(255,255,255,0.35)"); vg.addColorStop(1, "rgba(120,100,70,0.10)");
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+
+  const endA = ease((t - 8.7) / 0.6);
+  const pw = 620 * S, ph = 840 * S, h3 = ph / 3;
+  const px = cx - pw / 2, py = cy - ph / 2 - (sq ? 30 : 120) * S;
+  const ew = 760 * S, eh = 470 * S, ex = cx - ew / 2, ey = cy - eh / 2 + (sq ? 40 : 80) * S;
+  const fh = eh * 0.56;                      // flap depth
+  // a small shake when the stamp presses
+  const shake = (t > 6.75 && t < 7.0) ? Math.sin((t - 6.75) * 120) * 3 * S * (1 - (t - 6.75) / 0.25) : 0;
+  x.save(); x.globalAlpha = 1 - endA; x.translate(0, shake);
+
+  // heading
+  const hA = ease(t / 0.5) * (1 - ease((t - 1.8) / 0.5));
+  if (hA > 0) { x.globalAlpha = hA * (1 - endA); x.fillStyle = "#6b6b6b"; x.textAlign = "center"; x.font = `${30 * S}px ${SERIF}`; x.fillText("D E A R   N E X T   Y E A R ,", cx, py - 46 * S); x.globalAlpha = 1 - endA; }
+
+  // envelope back + open flap
+  const envA = ease((t - 2.9) / 0.5), envRise = (1 - envA) * 60 * S;
+  const close = ease((t - 4.55) / 0.7);     // 0 open → 1 closed
+  const drawBack = () => {
+    x.save(); x.translate(0, envRise); x.globalAlpha = envA * (1 - endA);
+    x.shadowColor = "rgba(60,40,20,0.18)"; x.shadowBlur = 40 * S; x.shadowOffsetY = 16 * S;
+    x.fillStyle = "#fbf8f2"; x.fillRect(ex, ey, ew, eh); x.shadowColor = "transparent";
+    x.strokeStyle = "#1a1a1a"; x.lineWidth = 2.4 * S; x.strokeRect(ex, ey, ew, eh);
+    if (close < 0.5) { // flap standing open, inside showing
+      const k = 1 - close * 2, tip = ey - fh * k;
+      x.fillStyle = "#efe8dc"; x.beginPath(); x.moveTo(ex, ey); x.lineTo(cx, tip); x.lineTo(ex + ew, ey); x.closePath(); x.fill(); x.stroke();
+    }
+    x.restore();
+  };
+  const drawFront = () => {
+    x.save(); x.translate(0, envRise); x.globalAlpha = envA * (1 - endA);
+    x.fillStyle = "#fbf8f2"; x.strokeStyle = "#1a1a1a"; x.lineWidth = 2.4 * S;
+    // side and bottom pockets cover everything below the opening
+    x.beginPath(); x.moveTo(ex, ey + 2 * S); x.lineTo(cx, ey + eh * 0.5); x.lineTo(ex + ew, ey + 2 * S); x.lineTo(ex + ew, ey + eh); x.lineTo(ex, ey + eh); x.closePath(); x.fill();
+    x.fillRect(ex, ey + 2 * S, ew, eh - 2 * S);
+    x.strokeRect(ex, ey, ew, eh);
+    x.strokeStyle = "rgba(26,26,26,0.55)"; x.lineWidth = 1.6 * S;
+    x.beginPath(); x.moveTo(ex, ey + eh); x.lineTo(cx, ey + eh * 0.48); x.lineTo(ex + ew, ey + eh); x.stroke();
+    if (close >= 0.5) { // flap coming down over the front
+      const k = (close - 0.5) * 2, tip = ey + (fh * 1.02) * k;
+      x.save(); x.shadowColor = "rgba(0,0,0,0.12)"; x.shadowBlur = 14 * S; x.shadowOffsetY = 6 * S;
+      x.fillStyle = "#fffdf8"; x.beginPath(); x.moveTo(ex, ey); x.lineTo(cx, tip); x.lineTo(ex + ew, ey); x.closePath(); x.fill(); x.restore();
+      x.strokeStyle = "#1a1a1a"; x.lineWidth = 2.4 * S; x.stroke();
+    }
+    x.restore();
+  };
+  if (envA > 0) drawBack();
+
+  // the letter: flat → folded in thirds → into the envelope
+  if (t < 4.6) {
+    const face = paperFace(W, H, pw, ph, S, t, o);
+    const fb = ease((t - 1.9) / 0.6), ft = ease((t - 2.55) / 0.6);  // bottom third up, then top third down
+    const slide = ease((t - 3.45) / 1.0);
+    const restY = py + h3;                                 // folded block sits where the middle third is
+    const inY = ey + envRise + 30 * S;                      // final spot inside the envelope
+    const blockY = restY + (inY - restY) * slide;
+    const dy = blockY - (py + h3);
+    const shrink = 1 - 0.04 * slide;
+    x.save();
+    x.translate(cx, blockY + h3 / 2); x.scale(shrink, shrink); x.translate(-cx, -(blockY + h3 / 2));
+    x.translate(0, dy);
+    x.globalAlpha = ease(t / 0.35) * (1 - endA);
+    // shadow of the whole paper
+    const cT = Math.cos(ft * Math.PI), cB = Math.cos(fb * Math.PI);
+    const topY = py + h3 - (cT > 0 ? h3 * cT : 0), botY = py + 2 * h3 + (cB > 0 ? h3 * cB : 0);
+    x.save(); x.shadowColor = "rgba(60,40,20,0.16)"; x.shadowBlur = 34 * S; x.shadowOffsetY = 12 * S;
+    x.fillStyle = "#fffdf9"; x.fillRect(px, topY, pw, botY - topY); x.restore();
+    // middle third
+    x.drawImage(face, 0, h3, pw, h3, px, py + h3, pw, h3);
+    const panel = (sy, fold, hingeY, down) => {
+      const a = fold * Math.PI, c = Math.cos(a), hgt = h3 * Math.abs(c);
+      if (hgt < 0.5) return;
+      if (c > 0) { // front face, still unfolded side
+        const y = down ? hingeY : hingeY - hgt;
+        x.drawImage(face, 0, sy, pw, h3, px, y, pw, hgt);
+        x.fillStyle = `rgba(0,0,0,${0.12 * (1 - c)})`; x.fillRect(px, y, pw, hgt);
+      } else {     // back of the paper, folded over
+        const y = down ? hingeY - hgt : hingeY;
+        x.fillStyle = "#f7f2ea"; x.fillRect(px, y, pw, hgt);
+        x.fillStyle = `rgba(0,0,0,${0.06 * (1 + c)})`; x.fillRect(px, y, pw, hgt);
+        x.strokeStyle = "rgba(0,0,0,0.08)"; x.lineWidth = 1.5 * S; x.strokeRect(px, y, pw, hgt);
       }
-      x.fillStyle = "#999"; x.font = `italic ${36 * u}px ${SERIF}`; x.textAlign = "left"; x.fillText("— me", 70 * u, ph - 70 * u);
+    };
+    // draw the later fold on top
+    panel(2 * h3, fb, py + 2 * h3, true);
+    panel(0, ft, py + h3, false);
+    x.strokeStyle = "rgba(0,0,0,0.10)"; x.lineWidth = 1.5 * S;
+    if (fb < 0.5) x.strokeRect(px, py + h3, pw, h3);
+    x.restore();
+  }
+  if (envA > 0) drawFront();
+
+  // wax drop and pool, then the stamp
+  const sx = cx, sy = ey + envRise + fh * 1.02 - 8 * S, R = 92 * S;
+  if (t > 5.25) {
+    x.save(); x.globalAlpha = 1 - endA;
+    if (t < 5.6) { // a drop falling
+      const k = ease((t - 5.25) / 0.35), dyy = sy - 420 * S * (1 - k);
+      x.fillStyle = "#8e1b1b"; x.beginPath(); x.ellipse(sx, dyy, 14 * S, 22 * S, 0, 0, Math.PI * 2); x.fill();
+    } else {
+      const grow = back((t - 5.6) / 0.5), press = ease((t - 6.75) / 0.12) * (1 - ease((t - 7.0) / 0.3));
+      const r = R * (0.25 + 0.75 * grow) * (1 + 0.07 * press + (t > 6.87 ? 0.07 : 0) * (1 - press));
+      x.shadowColor = "rgba(60,10,10,0.35)"; x.shadowBlur = 16 * S; x.shadowOffsetY = 5 * S;
+      const g = x.createRadialGradient(sx - r * 0.3, sy - r * 0.35, r * 0.1, sx, sy, r * 1.1);
+      g.addColorStop(0, "#b3302c"); g.addColorStop(0.6, "#8e1b1b"); g.addColorStop(1, "#6a1010");
+      x.fillStyle = g; waxPath(x, sx, sy, r, 1.7); x.fill(); x.shadowColor = "transparent";
+      if (t > 6.9) { // the impression left by the stamp
+        const ia = ease((t - 6.9) / 0.25);
+        x.globalAlpha = ia * (1 - endA);
+        x.strokeStyle = "rgba(40,0,0,0.55)"; x.lineWidth = 3 * S; x.beginPath(); x.arc(sx, sy, r * 0.7, 0, Math.PI * 2); x.stroke();
+        x.strokeStyle = "rgba(255,190,170,0.35)"; x.lineWidth = 2 * S; x.beginPath(); x.arc(sx, sy + 2 * S, r * 0.7, 0.2 * Math.PI, 0.9 * Math.PI); x.stroke();
+        x.strokeStyle = "rgba(40,0,0,0.35)"; x.lineWidth = 1.5 * S; x.beginPath(); x.arc(sx, sy, r * 0.6, 0, Math.PI * 2); x.stroke();
+        x.textAlign = "center"; x.textBaseline = "middle"; x.font = `${44 * S}px ${SERIF}`;
+        x.fillStyle = "rgba(255,200,180,0.40)"; x.fillText(YEAR, sx + 1.5 * S, sy + 3.5 * S);
+        x.fillStyle = "rgba(50,0,0,0.75)"; x.fillText(YEAR, sx, sy + 2 * S);
+        x.textBaseline = "alphabetic";
+        // a glint passing over
+        const gl = (t - 7.6) / 0.6;
+        if (gl > 0 && gl < 1) {
+          x.save(); waxPath(x, sx, sy, r, 1.7); x.clip();
+          const gx = sx - r + 2 * r * gl, gg = x.createLinearGradient(gx - 30 * S, 0, gx + 30 * S, 0);
+          gg.addColorStop(0, "rgba(255,255,255,0)"); gg.addColorStop(0.5, "rgba(255,235,225,0.35)"); gg.addColorStop(1, "rgba(255,255,255,0)");
+          x.fillStyle = gg; x.fillRect(sx - r, sy - r, 2 * r, 2 * r); x.restore();
+        }
+      }
     }
     x.restore();
   }
-  if (envIn > 0) {
-    // front pocket hides the paper; then the flap closes over it
-    const close = ease((t - 4.5) / 0.6);
-    x.globalAlpha = envIn * (1 - endA);
-    x.strokeStyle = "#0a0a0a"; x.lineWidth = 3 * u; x.fillStyle = "#fff";
-    x.fillRect(cx - ew / 2, ey, ew, eh);
-    x.strokeRect(cx - ew / 2, ey, ew, eh);
-    x.beginPath(); x.moveTo(cx - ew / 2, ey + eh); x.lineTo(cx, ey + eh * 0.52); x.lineTo(cx + ew / 2, ey + eh); x.stroke();
-    if (close > 0.5) {
-      const tipY = ey - (eh * (sq ? 0.42 : 0.62)) * (1 - close) + (eh * 0.6) * close;
-      x.beginPath(); x.moveTo(cx - ew / 2, ey); x.lineTo(cx, tipY); x.lineTo(cx + ew / 2, ey); x.closePath(); x.fill(); x.stroke();
-    }
-    // wax seal
-    const sealT = back((t - 5.1) / 0.45);
-    if (t > 5.1) {
-      const r = 62 * u * (1.5 - 0.5 * sealT);
-      const sx = cx, sy2 = ey + eh * 0.6;
-      x.globalAlpha = Math.min(1, (t - 5.1) / 0.15) * (1 - endA);
-      x.fillStyle = "#8e1b1b"; x.beginPath();
-      for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2, rr = r * (1 + 0.05 * Math.sin(k * 2.3)); k ? x.lineTo(sx + Math.cos(a) * rr, sy2 + Math.sin(a) * rr) : x.moveTo(sx + Math.cos(a) * rr, sy2 + Math.sin(a) * rr); }
-      x.fill();
-      x.strokeStyle = "rgba(255,220,200,0.35)"; x.lineWidth = 2 * u; x.beginPath(); x.arc(sx, sy2, r * 0.72, 0, Math.PI * 2); x.stroke();
-      x.fillStyle = "#f3d9c8"; x.font = `${38 * u * (r / (62 * u))}px ${SERIF}`; x.textAlign = "center"; x.textBaseline = "middle";
-      x.fillText(YEAR, sx, sy2 + 2 * u); x.textBaseline = "alphabetic";
-    }
-    const capA = ease((t - 5.6) / 0.6);
-    if (capA > 0) {
-      x.globalAlpha = capA * (1 - endA); x.fillStyle = "#0a0a0a"; x.textAlign = "center";
-      x.font = `${62 * u}px ${SERIF}`;
-      x.fillText("Sealed until", cx, ey + eh + (sq ? 100 : 120) * u);
-      x.fillText(OPENS_TEXT + ".", cx, ey + eh + (sq ? 175 : 200) * u);
-    }
+  // the brass stamp: comes down, presses, lifts away
+  if (t > 6.15 && t < 7.7) {
+    let yy;
+    if (t < 6.75) yy = -600 * S * (1 - ease((t - 6.15) / 0.6));
+    else if (t < 7.0) yy = 6 * S * Math.sin((t - 6.75) / 0.25 * Math.PI);
+    else yy = -700 * S * ease((t - 7.0) / 0.7);
+    const a = t > 7.3 ? 1 - (t - 7.3) / 0.4 : 1;
+    const bx = sx, by = sy + yy, br = R * 0.74;
+    x.save(); x.globalAlpha = Math.max(0, a) * (1 - endA);
+    x.shadowColor = "rgba(0,0,0,0.25)"; x.shadowBlur = 24 * S; x.shadowOffsetY = 18 * S;
+    // handle
+    const hg = x.createLinearGradient(bx - 40 * S, 0, bx + 40 * S, 0);
+    hg.addColorStop(0, "#3b2416"); hg.addColorStop(0.45, "#7a4a2c"); hg.addColorStop(1, "#2c1a10");
+    x.fillStyle = hg; x.beginPath();
+    x.moveTo(bx - 26 * S, by - 60 * S); x.bezierCurveTo(bx - 60 * S, by - 160 * S, bx - 30 * S, by - 230 * S, bx - 34 * S, by - 300 * S);
+    x.arc(bx, by - 300 * S, 34 * S, Math.PI, 0); x.bezierCurveTo(bx + 30 * S, by - 230 * S, bx + 60 * S, by - 160 * S, bx + 26 * S, by - 60 * S); x.closePath(); x.fill();
+    x.shadowColor = "transparent";
+    // brass collar and face
+    const bg = x.createLinearGradient(bx - br, 0, bx + br, 0);
+    bg.addColorStop(0, "#7a5a1e"); bg.addColorStop(0.4, "#d9b25a"); bg.addColorStop(0.6, "#f0d58a"); bg.addColorStop(1, "#6b4d16");
+    x.fillStyle = bg; x.fillRect(bx - br * 0.55, by - 70 * S, br * 1.1, 30 * S);
+    x.beginPath(); x.moveTo(bx - br * 0.55, by - 40 * S); x.lineTo(bx - br, by - 10 * S); x.lineTo(bx + br, by - 10 * S); x.lineTo(bx + br * 0.55, by - 40 * S); x.closePath(); x.fill();
+    x.fillRect(bx - br, by - 12 * S, br * 2, 12 * S);
+    x.restore();
   }
-  x.globalAlpha = 1;
+  // caption
+  const capA = ease((t - 7.55) / 0.6);
+  if (capA > 0) {
+    x.globalAlpha = capA * (1 - endA); x.fillStyle = "#0a0a0a"; x.textAlign = "center";
+    x.font = `${60 * S}px ${SERIF}`;
+    x.fillText("Sealed until", cx, ey + eh + (sq ? 110 : 140) * S);
+    x.fillText(OPENS_TEXT + ".", cx, ey + eh + (sq ? 185 : 220) * S);
+  }
+  x.restore();
   if (endA > 0) {
     x.globalAlpha = endA; x.fillStyle = "#0a0a0a"; x.textAlign = "center";
-    x.font = `${76 * u}px ${SERIF}`;
-    const top = cy - (sq ? 170 : 230) * u;
-    ["I wrote to", "who I’ll be", "next year."].forEach((s, i) => x.fillText(s, cx, top + i * 100 * u));
+    x.font = `${76 * u * (sq ? 0.85 : 1)}px ${SERIF}`;
+    const top = cy - (sq ? 150 : 230) * u, lh = (sq ? 88 : 100) * u;
+    ["I wrote to", "who I’ll be", "next year."].forEach((s, i) => x.fillText(s, cx, top + i * lh));
     x.fillStyle = "#666"; x.font = `${30 * u}px ${SERIF}`;
-    x.fillText("W R I T E   Y O U R S", cx, top + 400 * u);
+    x.fillText("W R I T E   Y O U R S", cx, top + lh * 3 + (sq ? 50 : 100) * u);
     x.fillStyle = "#0a0a0a"; x.font = `${46 * u}px ${SERIF}`;
-    x.fillText("letterunsaid.com", cx, top + 470 * u);
+    x.fillText("letterunsaid.com", cx, top + lh * 3 + (sq ? 115 : 170) * u);
     x.globalAlpha = 1;
   }
   if (endA < 1) {
@@ -434,8 +520,8 @@ window.__nyFrame = frame;
 let p0 = performance.now();
 (function loop(now){
   if (!$("videoPanel").hidden) {
-    const t = ((now - p0) / 1000) % 9.5;
-    frame(prev.getContext("2d"), prev.width, prev.height, Math.min(t, 9), { show, line: line || (show === "line" ? "Keep going to the gym." : "") });
+    const t = ((now - p0) / 1000) % (LEN + 0.6);
+    frame(prev.getContext("2d"), prev.width, prev.height, Math.min(t, LEN), { show, line: line || (show === "line" ? "Keep going to the gym." : "") });
   }
   requestAnimationFrame(loop);
 })(p0);
@@ -465,14 +551,14 @@ $("makeBtn").onclick = async () => {
   const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const btn = $("makeBtn"); btn.disabled = true; btn.textContent = "Making your video…";
   $("prog").style.display = "block"; $("vidActions").hidden = true; $("vidOut").hidden = true; $("vnote").textContent = "Takes about 10 seconds. Keep this page open.";
-  const DUR = 9.3;
+  const DUR = LEN + 0.3;
   const done = new Promise(res => rec.onstop = res);
   rec.start(250);
   const t0 = performance.now();
   await new Promise(res => {
     const tick = () => {
       const t = (performance.now() - t0) / 1000;
-      frame(x, W, H, Math.min(t, 9), o);
+      frame(x, W, H, Math.min(t, LEN), o);
       $("prog").firstElementChild.style.width = Math.min(100, t / DUR * 100) + "%";
       if (t >= DUR) return res();
       setTimeout(tick, 1000 / 30);
