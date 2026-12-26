@@ -61,9 +61,7 @@ textarea{width:100%;min-height:240px;border:none;border-bottom:1px solid var(--i
 .radio.on{border:1.5px solid #000}
 .radio input{margin-top:4px;accent-color:#000;flex:none}
 .radio small{display:block;color:var(--muted);font-size:.85rem}
-.opt.on{border:1.5px solid #000;background:#000;color:#fff}
-.capt{border:1px dashed #bbb;padding:12px 14px;margin-top:8px;line-height:1.6;font-size:.95rem;white-space:pre-line}
-#lineIn,#wordIn{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);margin-top:10px}
+#lineIn{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);margin-top:10px}
 .fmt{display:flex;gap:8px;margin-top:10px}
 .fmt button{font:inherit;font-size:.85rem;padding:7px 12px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .fmt button[aria-pressed="true"]{border:1.5px solid #000}
@@ -144,18 +142,9 @@ textarea{width:100%;min-height:240px;border:none;border-bottom:1px solid var(--i
 
     <div class="panel" id="videoPanel" hidden>
       <h3>Share as a video</h3>
-      <p class="quiet" style="margin:0">A 10-second clip for TikTok, Reels and Stories. It has no sound, so you can add a trending one. Your letter stays sealed.</p>
-      <span class="lbl" style="margin-top:20px">The hook at the top</span>
-      <div class="opts" id="hookPick">
-        <button type="button" class="opt on" data-h="POV: you can’t open this until 2028">POV: you can’t open this until 2028</button>
-        <button type="button" class="opt" data-h="sealing my 2027 resolutions">sealing my 2027 resolutions</button>
-        <button type="button" class="opt" data-h="a letter to the me of next year">a letter to the me of next year</button>
-        <button type="button" class="opt" data-h="">No hook</button>
-      </div>
+      <p class="quiet" style="margin:0">A 10-second clip for Stories, TikTok or Reels. Your letter stays sealed.</p>
       <span class="lbl" style="margin-top:20px">How much to show</span>
       <label class="radio on"><input type="radio" name="show" value="none" checked><span><b>Just the envelope</b><small>Nobody sees a word. Recommended.</small></span></label>
-      <label class="radio"><input type="radio" name="show" value="word"><span><b>My word for 2027</b><small>One word, big on the page, then sealed.</small></span></label>
-      <input id="wordIn" maxlength="16" placeholder="Brave" hidden>
       <label class="radio"><input type="radio" name="show" value="line"><span><b>One line</b><small>Only the line you type here. Leave out names.</small></span></label>
       <input id="lineIn" maxlength="90" placeholder="Keep going to the gym." hidden>
       <span class="lbl" style="margin-top:20px">Shape</span>
@@ -170,12 +159,6 @@ textarea{width:100%;min-height:240px;border:none;border-bottom:1px solid var(--i
         <a class="btn" id="saveVid">Save video</a>
       </div>
       <p class="quiet" id="vnote"></p>
-      <div id="capBox" hidden>
-        <span class="lbl">A caption to post with it</span>
-        <div class="capt" id="capText"></div>
-        <div class="center" style="margin-top:10px"><button class="btn" id="capCopy" type="button" style="padding:10px 18px;letter-spacing:2px">Copy caption</button></div>
-        <p class="quiet" style="font-size:.85rem">Tip: the stamp lands at 0:07. Line it up with the beat drop of your sound. And post Part 2 when it opens on January 1, 2028.</p>
-      </div>
     </div>
     <div class="stack" style="margin-top:34px"><a class="btn" href="#shelf">Read the Dear Next Year shelf</a><a class="quiet" href="/">Back to Unsaid</a></div>
   </div>
@@ -287,19 +270,13 @@ $("copyBtn").onclick = async () => {
 };
 
 /* ---------- the video ---------- */
-let show = "none", fmt = "story", line = "", word = "", hook = "POV: you can’t open this until 2028";
-const CAPTION = "Sealed until January 1, 2028. Part 2 in a year. Write yours at letterunsaid.com\n#DearNextYear #NewYear #2027goals #lettertomyself";
-const prev = $("prev"), lineIn = $("lineIn"), wordIn = $("wordIn");
-document.querySelectorAll("#hookPick .opt").forEach(b => b.onclick = () => { hook = b.dataset.h; document.querySelectorAll("#hookPick .opt").forEach(x => x.classList.toggle("on", x === b)); });
-wordIn.oninput = () => { word = wordIn.value.trim(); };
-$("capText").textContent = CAPTION;
-$("capCopy").onclick = async () => { try { await navigator.clipboard.writeText(CAPTION); } catch (e) {} $("capCopy").textContent = "Copied"; setTimeout(() => $("capCopy").textContent = "Copy caption", 1800); ev("nextyear_caption_copy"); };
+let show = "none", fmt = "story", line = "";
+const prev = $("prev"), lineIn = $("lineIn");
 $("videoBtn").onclick = () => { $("videoPanel").hidden = false; $("videoPanel").scrollIntoView({ behavior:"smooth", block:"start" }); ev("nextyear_video_open"); };
 document.querySelectorAll('input[name="show"]').forEach(r => r.onchange = () => {
   show = r.value;
   document.querySelectorAll(".radio").forEach(l => l.classList.toggle("on", l.querySelector("input").checked));
   lineIn.hidden = show !== "line"; if (show === "line") lineIn.focus();
-  wordIn.hidden = show !== "word"; if (show === "word") wordIn.focus();
 });
 lineIn.oninput = () => { line = lineIn.value.trim(); };
 document.querySelectorAll(".fmt button").forEach(b => b.onclick = () => {
@@ -328,17 +305,7 @@ function paperFace(W, H, pw, ph, S, t, o){
   x.fillStyle = "#fffdf9"; x.fillRect(0, 0, pw, ph);
   x.fillStyle = "#8a8a8a"; x.font = `${26 * S}px ${SERIF}`; x.textAlign = "left";
   x.fillText("T O   M E ,   N E X T   Y E A R", 64 * S, 90 * S);
-  if (o.show === "word" && o.word) {
-    x.fillStyle = "#8a8a8a"; x.font = `${30 * S}px ${SERIF}`; x.textAlign = "center";
-    x.fillText("M Y   W O R D   F O R   2 0 2 7", pw / 2, ph * 0.36);
-    const w = o.word.slice(0, Math.ceil(o.word.length * ease((t - 0.35) / 0.9)));
-    let fs = 130 * S; x.font = `${fs}px ${SERIF}`;
-    while (x.measureText(o.word).width > pw - 120 * S && fs > 40 * S) { fs -= 4 * S; x.font = `${fs}px ${SERIF}`; }
-    x.fillStyle = "#0a0a0a"; x.fillText(w, pw / 2, ph * 0.52);
-    const ul = ease((t - 1.2) / 0.5), uw = Math.min(x.measureText(o.word).width, pw - 120 * S);
-    if (ul > 0) { x.strokeStyle = "#8e1b1b"; x.lineWidth = 4 * S; x.beginPath(); x.moveTo(pw / 2 - uw / 2, ph * 0.52 + 30 * S); x.lineTo(pw / 2 - uw / 2 + uw * ul, ph * 0.52 + 30 * S); x.stroke(); }
-    x.textAlign = "left";
-  } else if (o.show === "line" && o.line) {
+  if (o.show === "line" && o.line) {
     x.fillStyle = "#0a0a0a"; x.font = `${48 * S}px ${SERIF}`;
     const shown = o.line.slice(0, Math.floor(o.line.length * ease((t - 0.3) / 1.3)));
     wrapText(x, shown, pw - 128 * S).slice(0, 6).forEach((ln, i) => x.fillText(ln, 64 * S, 190 * S + i * 74 * S));
@@ -523,25 +490,6 @@ function frame(x, W, H, t, o){
     x.fillRect(bx - br, by - 12 * S, br * 2, 12 * S);
     x.restore();
   }
-  // the hook, in the style people know from TikTok text
-  if (o.hook) {
-    const ha = ease(t / 0.25) * (1 - ease((t - 7.6) / 0.4));
-    if (ha > 0) {
-      x.save(); x.globalAlpha = ha * (1 - endA);
-      const SANS = '-apple-system, "Helvetica Neue", Arial, sans-serif';
-      x.font = `600 ${52 * u * (sq ? 0.75 : 1)}px ${SANS}`; x.textAlign = "center"; x.textBaseline = "middle";
-      const lines = wrapText(x, o.hook, W - 100 * u), lh = 70 * u * (sq ? 0.75 : 1);
-      const hy = sq ? 70 * u : 250 * u;
-      lines.forEach((ln, i) => {
-        const tw = x.measureText(ln).width, y = hy + i * lh;
-        x.fillStyle = "#ffffff"; x.beginPath();
-        if (x.roundRect) x.roundRect(cx - tw / 2 - 22 * u, y - lh / 2 - 2 * u, tw + 44 * u, lh + 4 * u, 14 * u); else x.rect(cx - tw / 2 - 22 * u, y - lh / 2, tw + 44 * u, lh);
-        x.fill();
-        x.fillStyle = "#111"; x.fillText(ln, cx, y + 2 * u);
-      });
-      x.restore();
-    }
-  }
   // caption
   const capA = ease((t - 7.55) / 0.6);
   if (capA > 0) {
@@ -552,23 +500,19 @@ function frame(x, W, H, t, o){
   }
   x.restore();
   if (endA > 0) {
-    const k = sq ? 0.8 : 1;
     x.globalAlpha = endA; x.fillStyle = "#0a0a0a"; x.textAlign = "center";
-    x.font = `${76 * u * k}px ${SERIF}`;
-    const top = cy - (sq ? 230 : 330) * u, lh = 96 * u * k;
+    x.font = `${76 * u * (sq ? 0.85 : 1)}px ${SERIF}`;
+    const top = cy - (sq ? 150 : 230) * u, lh = (sq ? 88 : 100) * u;
     ["I wrote to", "who I’ll be", "next year."].forEach((s, i) => x.fillText(s, cx, top + i * lh));
-    const p2 = top + lh * 3 + 40 * u * k;
-    x.fillStyle = "#8e1b1b"; x.font = `italic ${46 * u * k}px ${SERIF}`;
-    x.fillText("Part 2: January 1, 2028.", cx, p2 + 30 * u * k);
-    x.fillStyle = "#666"; x.font = `${30 * u * k}px ${SERIF}`;
-    x.fillText("# D E A R N E X T Y E A R", cx, p2 + 140 * u * k);
-    x.fillStyle = "#0a0a0a"; x.font = `${46 * u * k}px ${SERIF}`;
-    x.fillText("write yours · letterunsaid.com", cx, p2 + 210 * u * k);
+    x.fillStyle = "#666"; x.font = `${30 * u}px ${SERIF}`;
+    x.fillText("W R I T E   Y O U R S", cx, top + lh * 3 + (sq ? 50 : 100) * u);
+    x.fillStyle = "#0a0a0a"; x.font = `${46 * u}px ${SERIF}`;
+    x.fillText("letterunsaid.com", cx, top + lh * 3 + (sq ? 115 : 170) * u);
     x.globalAlpha = 1;
   }
   if (endA < 1) {
-    x.globalAlpha = (1 - endA) * (sq ? 1 : 1 - ease((t - 7.2) / 0.3)); x.fillStyle = "#777"; x.textAlign = "center"; x.font = `${28 * u}px ${SERIF}`;
-    x.fillText("letterunsaid.com", cx, sq ? H - 60 * u : H * 0.79); x.globalAlpha = 1;
+    x.globalAlpha = 1 - endA; x.fillStyle = "#777"; x.textAlign = "center"; x.font = `${28 * u}px ${SERIF}`;
+    x.fillText("letterunsaid.com", cx, H - 70 * u); x.globalAlpha = 1;
   }
 }
 window.__nyFrame = frame;
@@ -577,7 +521,7 @@ let p0 = performance.now();
 (function loop(now){
   if (!$("videoPanel").hidden) {
     const t = ((now - p0) / 1000) % (LEN + 0.6);
-    frame(prev.getContext("2d"), prev.width, prev.height, Math.min(t, LEN), { show, hook, word: word || "Brave", line: line || (show === "line" ? "Keep going to the gym." : "") });
+    frame(prev.getContext("2d"), prev.width, prev.height, Math.min(t, LEN), { show, line: line || (show === "line" ? "Keep going to the gym." : "") });
   }
   requestAnimationFrame(loop);
 })(p0);
@@ -591,10 +535,6 @@ function pickMime(){
 let lastFile = null;
 $("makeBtn").onclick = async () => {
   const vw = $("vwarn"); vw.style.display = "none";
-  if (show === "word") {
-    if (!word) { vw.textContent = "Type your word for 2027, or choose Just the envelope."; vw.style.display = "block"; return; }
-    if (BAD_LINE.test(word) || /\s/.test(word)) { vw.textContent = "Just one word, with no links or @handles."; vw.style.display = "block"; return; }
-  }
   if (show === "line") {
     if (!line) { vw.textContent = "Type the line you want to show, or choose Just the envelope."; vw.style.display = "block"; return; }
     if (BAD_LINE.test(line)) { vw.textContent = "Leave out links, phone numbers, emails and @handles."; vw.style.display = "block"; return; }
@@ -604,7 +544,7 @@ $("makeBtn").onclick = async () => {
   if (!mime || !HTMLCanvasElement.prototype.captureStream) { $("vnote").textContent = "This browser can’t make videos. Try Safari or Chrome on your phone."; return; }
   const W = 1080, H = fmt === "story" ? 1920 : 1080;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d"); const o = { show, line, word, hook };
+  const x = c.getContext("2d"); const o = { show, line };
   frame(x, W, H, 0, o);
   const stream = c.captureStream(30);
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
@@ -635,13 +575,12 @@ $("makeBtn").onclick = async () => {
   $("vidActions").hidden = false; $("prog").style.display = "none";
   $("shareVid").hidden = !(navigator.canShare && navigator.canShare({ files: [lastFile] }));
   $("vnote").textContent = ext === "webm" ? "Heads up: this browser made a WebM video, which Instagram and TikTok may not accept. Safari on iPhone, or an up-to-date Chrome, makes MP4." : "Ready. Post it anywhere; your letter stays sealed.";
-  $("capBox").hidden = false;
   btn.disabled = false; btn.textContent = "Make it again";
   ev("nextyear_video_made", { show, fmt, ext });
 };
 $("shareVid").onclick = async () => {
   if (!lastFile) return;
-  try { try { await navigator.clipboard.writeText(CAPTION); } catch (e) {} await navigator.share({ files: [lastFile], text: CAPTION }); ev("nextyear_video_shared"); } catch (e) {}
+  try { await navigator.share({ files: [lastFile], text: "I wrote to who I’ll be next year. letterunsaid.com" }); ev("nextyear_video_shared"); } catch (e) {}
 };
 $("saveVid").addEventListener("click", () => ev("nextyear_video_saved"));
 
