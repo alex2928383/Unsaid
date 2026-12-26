@@ -62,7 +62,9 @@ body{margin:0;padding:60px 20px 90px;background:#fff;color:var(--ink);font-famil
     if (o.status === "not_yet") { say(`This letter is sealed until ${day(o.open_after + "T12:00:00")}. Come back then.`); return; }
     view.innerHTML = "";
     const sheet = el("article", "sheet");
-    const to = o.recipient && o.recipient !== "John Doe" ? `To ${o.recipient} · ` : "";
+    const self = o.recipient === "Me, next year";
+    if (self) { document.querySelector(".sub").textContent = "A letter from you, one year ago"; document.querySelector(".onward").textContent = "Write to next year again"; document.querySelector(".onward").href = "/next-year.html?utm_source=opened_self"; }
+    const to = self ? "From you · " : (o.recipient && o.recipient !== "John Doe" ? `To ${o.recipient} · ` : "");
     sheet.appendChild(el("div", "tag", to + "sealed " + day(o.created_at)));
     sheet.appendChild(el("div", "body", o.content));
     sheet.appendChild(el("div", "sig", "— unsigned"));
@@ -85,6 +87,7 @@ body{margin:0;padding:60px 20px 90px;background:#fff;color:var(--ink);font-famil
     sheet.appendChild(row);
     view.appendChild(sheet);
     if (o.mode === "once") view.appendChild(el("p", "note", `This letter is meant to be read once. It will be gone after ${new Date(o.gone_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}.`));
+    else if (self) view.appendChild(el("p", "note", "You wrote this a year ago and asked us to keep it until today. Here it is."));
     else view.appendChild(el("p", "note", "Someone wanted you to have this, even if they couldn’t say it out loud."));
     if (HEAVY.test(o.content || "")) {
       const s = el("div", "support");

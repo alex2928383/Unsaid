@@ -368,6 +368,15 @@ textarea{
   <a href="#mailbox">Read letters</a>
 </nav>
 
+<section class="nyBand" id="nyBand" hidden aria-label="Dear next year">
+  <div class="nyKick">For the new year</div>
+  <h2>Dear next year</h2>
+  <p>Write to who you&rsquo;ll be a year from now. We keep it sealed until <b>January&nbsp;1, 2028</b>.</p>
+  <a class="nyGo" href="/next-year.html?utm_source=front_band">Write to next year</a>
+  <a class="nyRead" href="/next-year.html#shelf">Read other people&rsquo;s &rarr;</a>
+</section>
+<script>(function(){var b=document.getElementById("nyBand"),n=new Date();if(location.pathname.indexOf("/preview/")===0||n<new Date(2027,0,16))b.hidden=false;})();</script>
+
 <aside class="note500" id="note500" hidden aria-label="A note from Unsaid">
   <button type="button" class="x" id="note500x" aria-label="Close this note">&times;</button>
   <img class="sobre" src="/sobre/wave.svg" alt="Sobre, the Unsaid envelope, doing a happy dance" title="Tap Sobre" width="220" height="190">
@@ -1840,6 +1849,7 @@ function typeSequence() {
 </script>
 <style id="cleanup">
 .uguides{max-width:var(--col,720px);margin:70px auto 10px;padding:0 20px;text-align:left}.uguides h2{font-weight:400;font-size:1.3rem;margin:0 0 6px}.uguides p{color:var(--muted);margin:0 0 12px}.uguides ul{list-style:none;padding:0;margin:0 0 12px}.uguides li{border-top:1px solid #e5e5e2;padding:12px 0}.uguides li a{color:var(--ink);text-decoration:none;font-size:1.05rem}.uguides li a:hover{text-decoration:underline}.uguides .more a{color:var(--ink)}
+.nyBand{max-width:560px;margin:-40px auto 90px;padding:26px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}.nyBand[hidden]{display:none}.nyKick{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}.nyBand h2{font-weight:400;font-size:1.6rem;margin:10px 0 8px}.nyBand p{margin:0 auto;max-width:440px;line-height:1.65;color:#333}.nyGo{display:inline-block;margin-top:18px;padding:13px 26px;background:#222;color:#fff;text-decoration:none;letter-spacing:3px;text-transform:uppercase;font-size:.75rem}.nyGo:hover{background:#000}.nyRead{display:block;margin-top:12px;font-size:.9rem;color:var(--muted)}
 .countline{text-align:center;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:-26px 0 24px}
 /* One-year clean-up: one width, one button style, readable sizes */
 :root{--col:720px}
