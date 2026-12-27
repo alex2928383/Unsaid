@@ -40,7 +40,12 @@ body{margin:0;padding:60px 20px 90px;background:#fff;color:var(--ink);font-famil
   const API = "https://bwmvraswkesolsaybokv.supabase.co/rest/v1/rpc/";
   const KEY = "sb_publishable_8ROrfyQn3NkpS9Fqvvx80A_QYWVtuCS";
   const view = document.getElementById("view");
-  const code = decodeURIComponent((location.hash || "").slice(1)).trim().toLowerCase();
+  // The code normally comes after "#". Some calendar and mail apps rewrite links (for example "#" becomes "%23",
+  // or the link is wrapped), so look for the code anywhere in the address.
+  let raw = location.hash + " " + location.search + " " + location.pathname;
+  try { raw = decodeURIComponent(raw); } catch (e) {}
+  const found = raw.toLowerCase().match(/[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}/);
+  const code = found ? found[0] : "";
   const HEAVY = /\b(kill(ing)? my ?self|end(ing)? my (own )?life|end it all|suicid(e|al)|(want|wanna|wish) (to )?die|don'?t want to (live|be alive|exist)|self[- ]?harm|(cut|cutting|hurt|hurting) my ?self|not (be|being) here anymore|(don'?t|do not|no longer) want to be (here|alive|around)|(want|wanna) to disappear forever|magpakamatay|nagpakamatay|papatayin (ko )?(ang )?sarili|patayin (ang |ko )?(ang )?sarili|ayoko(ng)? (na(ng)? )?mabuhay|ayaw ko na(ng)? mabuhay|gusto ko na(ng)? mamatay|sana mamatay na ako)\b/i;
   const call = async (fn, body) => {
     const r = await fetch(API + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY }, body: JSON.stringify(body) });
